@@ -45,6 +45,8 @@
     userMenuLinks?: CoimUserMenuLink[];
     userSecondaryLinks?: CoimUserMenuLink[];
     signOutHref?: string;
+    signOutMethod?: "get" | "post";
+    onSignOut?: () => void;
     notificationSettingsHref?: string;
     notificationViewAllHref?: string;
     advancedSearchHref?: string;
@@ -81,6 +83,8 @@
     userMenuLinks,
     userSecondaryLinks,
     signOutHref,
+    signOutMethod,
+    onSignOut,
     notificationSettingsHref,
     notificationViewAllHref,
     advancedSearchHref,
@@ -236,6 +240,8 @@
       links={userMenuLinks}
       secondaryLinks={userSecondaryLinks}
       {signOutHref}
+      {signOutMethod}
+      {onSignOut}
       {locales}
       {locale}
       {onLocaleChange}

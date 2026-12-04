@@ -121,6 +121,8 @@
 
   function themeSwatchColor(option: string, isDark: boolean): string {
     switch (option) {
+      case THEME_OPTIONS.INDIGO:
+        return isDark ? "#6D83F8" : "#4A5FE1";
       case THEME_OPTIONS.BLUE:
         return isDark ? "#22B2D6" : "#007C9E";
       case THEME_OPTIONS.GREEN:

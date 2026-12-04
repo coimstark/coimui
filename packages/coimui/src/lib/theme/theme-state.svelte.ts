@@ -223,6 +223,9 @@ export function getThemeInitScript(options: ThemeInitScriptOptions = {}): string
   const defaultTheme = options.defaultTheme ?? DEFAULT_THEME_CONFIG.themeColor;
   const defaultMode = options.defaultMode ?? DEFAULT_THEME_CONFIG.themeMode;
   const defaultElevation = options.defaultElevation ?? DEFAULT_THEME_CONFIG.elevation;
+  const removable = [...Object.values(THEME_OPTIONS), "light", "dark", "elevated", "flat"]
+    .map((cls) => JSON.stringify(cls))
+    .join(",");
 
-  return `(function(){try{var d=document.documentElement,c=d.classList;function rd(k,f){var v=localStorage.getItem(k);if(!v)return f;if(v[0]==='"')v=JSON.parse(v);return v||f;}var t=rd(${JSON.stringify(keys.themeColor)},${JSON.stringify(defaultTheme)});var m=rd(${JSON.stringify(keys.themeMode)},${JSON.stringify(defaultMode)});var e=rd(${JSON.stringify(keys.elevation)},${JSON.stringify(defaultElevation)});var sys=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';var fm=m==='system'?sys:m;c.remove('theme-purple','theme-blue','theme-green','theme-orange','light','dark','elevated','flat');c.add(t,fm,e);d.style.colorScheme=fm;}catch(_){}})();`;
+  return `(function(){try{var d=document.documentElement,c=d.classList;function rd(k,f){var v=localStorage.getItem(k);if(!v)return f;if(v[0]==='"')v=JSON.parse(v);return v||f;}var t=rd(${JSON.stringify(keys.themeColor)},${JSON.stringify(defaultTheme)});var m=rd(${JSON.stringify(keys.themeMode)},${JSON.stringify(defaultMode)});var e=rd(${JSON.stringify(keys.elevation)},${JSON.stringify(defaultElevation)});var sys=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';var fm=m==='system'?sys:m;c.remove(${removable});c.add(t,fm,e);d.style.colorScheme=fm;}catch(_){}})();`;
 }

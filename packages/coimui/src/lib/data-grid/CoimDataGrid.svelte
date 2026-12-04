@@ -102,6 +102,7 @@
     loading = false,
     errorMessage,
     emptyMessage,
+    emptySlot,
     storageKey,
     enableExport = true,
     exportFilename = "coimui-export",
@@ -1587,8 +1588,17 @@
     aria-selected={checkboxSelection ? isSelected : undefined}
     data-pinned-row={pinnedSide}
     data-row-drag-id={rowReordering && !pinnedSide ? row.id : undefined}
-    class="coim-data-grid-row"
+    tabindex={onRowClick ? 0 : undefined}
+    class={cn("coim-data-grid-row", onRowClick && "cursor-pointer focus-visible:outline-primary focus-visible:-outline-offset-2 focus-visible:outline-2")}
     onclick={() => onRowClick?.(row.original, row.id)}
+    onkeydown={(e) => {
+      if (!onRowClick) return;
+      if (e.target !== e.currentTarget) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onRowClick(row.original, row.id);
+      }
+    }}
   >
     {#if rowReordering}
       <td class="coim-data-grid-cell">
@@ -1890,7 +1900,11 @@
         {:else if topPinnedRows.length === 0 && unpinnedRows.length === 0 && bottomPinnedRows.length === 0}
           <tr>
             <td colspan={visibleColumnsCount} class="coim-data-grid-cell text-text-secondary py-8 text-center">
-              {resolvedEmptyMessage}
+              {#if emptySlot}
+                {@render emptySlot()}
+              {:else}
+                {resolvedEmptyMessage}
+              {/if}
             </td>
           </tr>
         {:else}

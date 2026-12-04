@@ -13,6 +13,7 @@ import {
   CoimDialogContentText,
   CoimDialogTitle,
   CoimDrawer,
+  CoimEmptyState,
   CoimLinearProgress,
   CoimModal,
   CoimPopover,
@@ -607,5 +608,20 @@ describe("Phase D Feedback & Overlays", () => {
     });
     await tick();
     expect(dialogEl.style.transform).toBe("");
+  });
+
+  it("renders CoimEmptyState with title, description, icon, and actions snippets", () => {
+    const view = render(CoimEmptyState, {
+      props: {
+        title: "Belum ada perikatan",
+        description: "Mulai konsultasi baru untuk melihat daftar pekerjaan di sini.",
+        compact: true,
+        icon: createRawSnippet(() => ({ render: () => `<span data-testid="empty-icon">*</span>` })),
+        actions: createRawSnippet(() => ({ render: () => `<button type="button">Buat Baru</button>` })),
+      },
+    });
+    expect(view.getByRole("status")).toHaveTextContent("Belum ada perikatan");
+    expect(view.getByTestId("empty-icon")).toBeInTheDocument();
+    expect(view.getByRole("button", { name: "Buat Baru" })).toBeInTheDocument();
   });
 });

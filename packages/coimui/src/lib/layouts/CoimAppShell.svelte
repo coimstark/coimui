@@ -54,6 +54,8 @@
     userMenuLinks?: CoimUserMenuLink[];
     userSecondaryLinks?: CoimUserMenuLink[];
     signOutHref?: string;
+    signOutMethod?: "get" | "post";
+    onSignOut?: () => void;
     locales?: CoimLocaleOption[];
     locale?: string;
     onLocaleChange?: (code: string) => void;
@@ -105,6 +107,8 @@
     userMenuLinks,
     userSecondaryLinks,
     signOutHref,
+    signOutMethod,
+    onSignOut,
     locales,
     locale = "en",
     onLocaleChange,
@@ -234,6 +238,8 @@
     {userMenuLinks}
     {userSecondaryLinks}
     {signOutHref}
+    {signOutMethod}
+    {onSignOut}
     {locales}
     {locale}
     {onLocaleChange}

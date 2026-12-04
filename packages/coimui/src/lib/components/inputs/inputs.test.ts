@@ -165,12 +165,19 @@ describe("Inputs Component Library", () => {
     rate.unmount();
 
     const onComplete = vi.fn();
-    const otp = render(CoimOtpInput, { props: { length: 4, onComplete } });
-    const d1 = otp.getByLabelText("Digit 1 of 4") as HTMLInputElement;
-    await fireEvent.paste(d1, {
-      clipboardData: { getData: () => "1234" },
+    const otp = render(CoimOtpInput, {
+      props: {
+        length: 6,
+        ariaLabel: "Kode verifikasi",
+        digitAriaLabel: (idx: number, total: number) => `Angka ${idx} dari ${total}`,
+        onComplete,
+      },
     });
-    expect(onComplete).toHaveBeenCalledWith("1234");
+    const d1 = otp.getByLabelText("Angka 1 dari 6") as HTMLInputElement;
+    expect(d1).toHaveAttribute("maxlength", "6");
+    // Native OS multi-digit autofill via input event on cell 0 populates all 6 digits
+    await fireEvent.input(d1, { target: { value: "908172" } });
+    expect(onComplete).toHaveBeenCalledWith("908172");
     otp.unmount();
 
     const onDrop = vi.fn();

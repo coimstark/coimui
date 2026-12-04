@@ -8,6 +8,7 @@ import type { CoimNavItem, OpenedAccordion, TranslateFn } from "./types.js";
 export const DEFAULT_LAYOUT_LABELS: Record<string, string> = {
   palette: "Color Palette",
   "theme-purple": "Purple",
+  "theme-indigo": "Indigo",
   "theme-blue": "Blue",
   "theme-green": "Green",
   "theme-orange": "Orange",
@@ -43,6 +44,7 @@ export const DEFAULT_LAYOUT_LABELS: Record<string, string> = {
   "user-light": "Light",
   "user-dark": "Dark",
   "user-purple": "Purple",
+  "user-indigo": "Indigo",
   "user-blue": "Blue",
   "user-green": "Green",
   "user-orange": "Orange",
@@ -54,6 +56,7 @@ export const DEFAULT_LAYOUT_LABELS: Record<string, string> = {
   "footer-docs": "Documentation",
   "footer-purchase": "Plans",
   en: "English",
+  id: "Bahasa Indonesia",
   de: "Deutsch",
   fr: "Français",
   es: "Español",

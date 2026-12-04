@@ -1,0 +1,81 @@
+/* --------------------------- */
+/* Theme Indigo (Indigo + Cyan) */
+/* --------------------------- */
+
+@layer base {
+  .theme-indigo {
+    --primary: 233 72% 55%;
+    --primary-light: 229 88% 68%;
+    --primary-dark: 235 68% 44%;
+
+    --secondary: 187 79% 36%;
+    --secondary-light: 187 79% 46%;
+    --secondary-dark: 187 82% 28%;
+
+    --accent-1: 158 68% 36%;
+    --accent-1-light: 158 64% 48%;
+    --accent-1-dark: 158 72% 28%;
+
+    --accent-2: 13 76% 60%;
+    --accent-2-light: 13 84% 72%;
+    --accent-2-dark: 13 72% 48%;
+
+    --accent-3: 268 78% 62%;
+    --accent-3-light: 268 82% 74%;
+    --accent-3-dark: 268 74% 50%;
+
+    --accent-4: 38 88% 48%;
+    --accent-4-light: 38 90% 60%;
+    --accent-4-dark: 38 88% 38%;
+
+    --accent-5: 204 84% 44%;
+    --accent-5-light: 204 86% 56%;
+    --accent-5-dark: 204 84% 34%;
+
+    --accent-6: 145 58% 42%;
+    --accent-6-light: 145 58% 54%;
+    --accent-6-dark: 145 58% 32%;
+
+    color-scheme: light;
+  }
+
+  .theme-indigo.dark {
+    --primary: 228 89% 70%;
+    --primary-light: 226 92% 78%;
+    --primary-dark: 232 76% 58%;
+    --primary-fg: var(--primary);
+    --primary-contrast: 232 45% 10%;
+
+    --secondary: 187 82% 52%;
+    --secondary-light: 187 86% 64%;
+    --secondary-dark: 187 80% 40%;
+    --secondary-fg: 187 86% 64%;
+    --secondary-contrast: 192 48% 9%;
+
+    --accent-1: 158 64% 52%;
+    --accent-1-light: 158 68% 64%;
+    --accent-1-dark: 158 64% 40%;
+
+    --accent-2: 13 80% 66%;
+    --accent-2-light: 13 86% 76%;
+    --accent-2-dark: 13 76% 54%;
+
+    --accent-3: 268 80% 70%;
+    --accent-3-light: 268 84% 80%;
+    --accent-3-dark: 268 76% 58%;
+
+    --accent-4: 38 90% 60%;
+    --accent-4-light: 38 92% 70%;
+    --accent-4-dark: 38 88% 48%;
+
+    --accent-5: 204 86% 58%;
+    --accent-5-light: 204 88% 68%;
+    --accent-5-dark: 204 84% 46%;
+
+    --accent-6: 145 58% 54%;
+    --accent-6-light: 145 62% 66%;
+    --accent-6-dark: 145 58% 42%;
+
+    color-scheme: dark;
+  }
+}

@@ -9,6 +9,7 @@ export { default as CoimDialogContent } from "./CoimDialogContent.svelte";
 export { default as CoimDialogContentText } from "./CoimDialogContentText.svelte";
 export { default as CoimDialogTitle } from "./CoimDialogTitle.svelte";
 export { default as CoimDrawer } from "./CoimDrawer.svelte";
+export { default as CoimEmptyState } from "./CoimEmptyState.svelte";
 export { default as CoimLinearProgress } from "./CoimLinearProgress.svelte";
 export { default as CoimModal } from "./CoimModal.svelte";
 export { default as CoimPopover } from "./CoimPopover.svelte";

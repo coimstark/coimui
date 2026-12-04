@@ -24,7 +24,7 @@
     {
       id: "q3",
       q: "How are dark mode, accent themes, and RTL supported?",
-      a: "CoimThemeProvider persists mode (light/dark/system), 4 accent variants (Purple, Blue, Green, Orange), content width, card elevation, and RTL direction synchronously to root CSS classes.",
+      a: "CoimThemeProvider persists mode (light/dark/system), 5 accent variants (Purple, Indigo, Blue, Green, Orange), content width, card elevation, and RTL direction synchronously to root CSS classes.",
     },
     {
       id: "q4",

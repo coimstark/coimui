@@ -4,6 +4,11 @@
 
   const releases = [
     {
+      version: "v1.2.0",
+      date: "Dec 2026",
+      notes: "Added theme-indigo preset, CoimEmptyState, CoimDataGrid emptySlot & keyboard row activation, zero-flicker synchronous streaming DOMPurify in CoimMarkdown, multi-digit native OTP autofill & WebOTP in CoimOtpInput, CSRF-safe POST sign-out & account isolation in CoimUserMenu, i18n CoimEventCalendar, and ./plugins/*.svelte exports.",
+    },
+    {
       version: "v1.1.2",
       date: "Nov 2026",
       notes: "Fixed sidebar accordion expansion when switching between groups while another submenu route is active, eliminated duplicate SingleLayer navigation triggers, and added smooth grid-row collapse animations.",

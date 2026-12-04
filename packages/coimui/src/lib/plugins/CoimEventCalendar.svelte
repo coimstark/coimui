@@ -8,25 +8,42 @@
     events: CoimCalendarEvent[];
     view?: CalendarView;
     date?: string;
+    locale?: string;
     editable?: boolean;
     selectable?: boolean;
     onEventClick?: (eventId: string) => void;
     onDateClick?: (dateStr: string) => void;
+    translate?: (key: string) => string;
     ariaLabel?: string;
     class?: string;
   }
+
+  const DEFAULT_CALENDAR_LABELS: Record<string, string> = {
+    "calendar-view-aria": "Calendar view",
+    "calendar-month": "Month",
+    "calendar-week": "Week",
+    "calendar-day": "Day",
+    "calendar-list": "List",
+  };
 
   let {
     events = [],
     view = $bindable<CalendarView>("dayGridMonth"),
     date,
+    locale,
     editable = false,
     selectable = false,
     onEventClick,
     onDateClick,
+    translate,
     ariaLabel = "Event calendar",
     class: className = "",
   }: Props = $props();
+
+  function calLabel(key: string): string {
+    const out = translate ? translate(key) : key;
+    return out !== key ? out : (DEFAULT_CALENDAR_LABELS[key] ?? key);
+  }
 
   let mountEl = $state<HTMLDivElement | null>(null);
   let ecInstance: {
@@ -51,6 +68,7 @@
       const options = {
         view,
         date,
+        ...(locale ? { locale } : {}),
         editable,
         selectable,
         events: events.map((ev) => ({
@@ -112,12 +130,12 @@
 <div class={cn("coim-event-calendar", className)} role="region" aria-label={ariaLabel}>
   <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
     <span class="font-heading text-base font-semibold">{ariaLabel}</span>
-    <div class="flex items-center gap-1" role="group" aria-label="Calendar view">
+    <div class="flex items-center gap-1" role="group" aria-label={calLabel("calendar-view-aria")}>
       {#each [
-        { id: "dayGridMonth", label: "Month" },
-        { id: "timeGridWeek", label: "Week" },
-        { id: "timeGridDay", label: "Day" },
-        { id: "listWeek", label: "List" },
+        { id: "dayGridMonth", label: calLabel("calendar-month") },
+        { id: "timeGridWeek", label: calLabel("calendar-week") },
+        { id: "timeGridDay", label: calLabel("calendar-day") },
+        { id: "listWeek", label: calLabel("calendar-list") },
       ] as opt (opt.id)}
         <button
           type="button"

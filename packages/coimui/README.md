@@ -67,16 +67,16 @@ Heavy optional integrations remain isolated behind explicit subpaths so core app
 | JS Subpath | Purpose | Optional CSS |
 |---|---|---|
 | `@coimui/svelte` | Core components, layouts, theme engine, forms, utilities, icons | `@coimui/svelte/styles` or `@coimui/svelte/styles/core.css` |
-| `@coimui/svelte/theme` | `CoimThemeProvider`, `ThemeState`, theme types & tokens | — |
-| `@coimui/svelte/components` | Layout, surfaces, inputs, data display, navigation, feedback | — |
-| `@coimui/svelte/layouts` | `CoimAppShell`, header/sidebar navigation, configurator, user/notifications/search chrome | — |
+| `@coimui/svelte/theme` | `CoimThemeProvider`, `ThemeState`, `getThemeInitScript`, built-in themes (`default`, `luxury`, `retro`, `arctic`, `nature`, `ember`, `dracula`, `indigo`) | — |
+| `@coimui/svelte/components` | Layout, surfaces, inputs (`CoimOtpInput`, `CoimDropzone`, etc.), data display, navigation, feedback (`CoimEmptyState`, `CoimAlert`, `CoimSnackbar`, etc.) | — |
+| `@coimui/svelte/layouts` | `CoimAppShell`, `CoimAuthLayout`, header/sidebar navigation, configurator, user/notifications/search chrome | — |
 | `@coimui/svelte/icons` | `CoimIcon` and UI icon library (`@coimui/svelte/icons/ui/*`, `./icons/illustrations/*`) | — |
 | `@coimui/svelte/forms` | Schema-agnostic form & Zod issue adapter | — |
 | `@coimui/svelte/utilities` | Portal, click-away listener, transitions, screen & utility helpers | — |
-| `@coimui/svelte/data-grid` | TanStack Table v9 + Virtualizer grid, inline editing, pinning, native i18n (`translate`, `DEFAULT_DATA_GRID_LABELS`, `resolveDataGridLabel`), CSV & XLSX exports | `@coimui/svelte/styles/data-grid.css` |
+| `@coimui/svelte/data-grid` | TanStack Table v9 + Virtualizer grid, inline editing, pinning, keyboard row activation, `emptySlot`, native i18n (`translate`, `DEFAULT_DATA_GRID_LABELS`, `resolveDataGridLabel`), CSV & XLSX exports | `@coimui/svelte/styles/data-grid.css` |
 | `@coimui/svelte/charts` | Area, Bar, Line, Pie, Scatter, Sparkline, Gauge, Radar, Heatmap & Funnel charts | `@coimui/svelte/styles/charts.css` |
 | `@coimui/svelte/date-pickers` | ISO Calendar, RangeCalendar, DatePicker, DateRangePicker, TimePicker & DateTimePicker | `@coimui/svelte/styles/date-pickers.css` |
-| `@coimui/svelte/plugins` | RichTextEditor, Markdown, CodeBlock, Carousel, Lightbox, EmojiPicker, SortableList, VideoPlayer, EventCalendar & print | `@coimui/svelte/styles/plugins.css` |
+| `@coimui/svelte/plugins` | Individual `./plugins/*.svelte` or barrel: RichTextEditor, streaming-ready Markdown, CodeBlock, Carousel, Lightbox, EmojiPicker, SortableList, VideoPlayer, localized EventCalendar & print | `@coimui/svelte/styles/plugins.css` |
 
 ## Optional Peer Dependencies by Subpath
 

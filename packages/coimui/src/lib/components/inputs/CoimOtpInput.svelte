@@ -13,6 +13,9 @@
     error?: boolean;
     disabled?: boolean;
     name?: string;
+    ariaLabel?: string;
+    digitAriaLabel?: (index: number, length: number) => string;
+    enableWebOtp?: boolean;
     onValueChange?: (value: string) => void;
     onComplete?: (value: string) => void;
     class?: string;
@@ -29,6 +32,9 @@
     error = false,
     disabled = false,
     name,
+    ariaLabel = "One-time code",
+    digitAriaLabel = (index, total) => `Digit ${index} of ${total}`,
+    enableWebOtp = false,
     onValueChange,
     onComplete,
     class: className = "",
@@ -98,9 +104,33 @@
     event.preventDefault();
     updateCell(idx, pasted);
   }
+
+  $effect(() => {
+    if (!enableWebOtp || disabled || typeof window === "undefined" || !("OTPCredential" in window)) {
+      return;
+    }
+    const nav = navigator as Navigator & {
+      credentials?: {
+        get?: (options: Record<string, unknown>) => Promise<{ code?: string } | null>;
+      };
+    };
+    if (typeof nav.credentials?.get !== "function") return;
+
+    const ac = new AbortController();
+    void nav.credentials
+      .get({ otp: { transport: ["sms"] }, signal: ac.signal })
+      .then((cred) => {
+        if (cred?.code) {
+          updateCell(0, cred.code);
+        }
+      })
+      .catch(() => {});
+
+    return () => ac.abort();
+  });
 </script>
 
-<div role="group" aria-label="One-time code" class={cn("coim-otp-group", className)}>
+<div role="group" aria-label={ariaLabel} class={cn("coim-otp-group", className)}>
   {#if name}
     <input type="hidden" {name} {value} />
   {/if}
@@ -125,15 +155,17 @@
         type={mask ? "password" : "text"}
         inputmode={numericOnly ? "numeric" : "text"}
         autocomplete={idx === 0 ? "one-time-code" : "off"}
-        maxlength={1}
+        maxlength={idx === 0 ? length : 1}
         value={char}
         {disabled}
-        aria-label="Digit {idx + 1} of {length}"
+        aria-label={digitAriaLabel(idx + 1, length)}
         onfocus={() => (focusedIndex = idx)}
         onblur={() => (focusedIndex = null)}
         oninput={(e) => {
-          const val = (e.currentTarget as HTMLInputElement).value;
+          const el = e.currentTarget as HTMLInputElement;
+          const val = el.value;
           updateCell(idx, val);
+          el.value = value[idx] ?? "";
         }}
         onkeydown={(e) => handleKeyDown(idx, e)}
         onpaste={(e) => handlePaste(idx, e)}

@@ -1,5 +1,6 @@
 export const THEME_OPTIONS = {
   PURPLE: "theme-purple",
+  INDIGO: "theme-indigo",
   BLUE: "theme-blue",
   GREEN: "theme-green",
   ORANGE: "theme-orange",

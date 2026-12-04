@@ -179,6 +179,7 @@ export interface CoimDataGridProps<TData extends Record<string, unknown> = Recor
   loading?: boolean;
   errorMessage?: string;
   emptyMessage?: string;
+  emptySlot?: Snippet;
   storageKey?: string;
   enableExport?: boolean;
   exportFilename?: string;

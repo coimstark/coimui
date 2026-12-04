@@ -29,6 +29,9 @@ describe("ThemeState & CoimThemeProvider", () => {
     expect(state.topNav).toBe(TopNavType.Contained);
     expect(state.direction).toBe("ltr");
 
+    state.setTheme(THEME_OPTIONS.INDIGO);
+    expect(document.documentElement.classList.contains("theme-indigo")).toBe(true);
+
     state.setTheme(THEME_OPTIONS.BLUE);
     state.setMode("dark");
     state.setElevation(Elevation.Flat);
@@ -37,6 +40,7 @@ describe("ThemeState & CoimThemeProvider", () => {
     state.setDirection("rtl");
 
     expect(document.documentElement.classList.contains("theme-blue")).toBe(true);
+    expect(document.documentElement.classList.contains("theme-indigo")).toBe(false);
     expect(document.documentElement.classList.contains("theme-purple")).toBe(false);
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(document.documentElement.classList.contains("flat")).toBe(true);

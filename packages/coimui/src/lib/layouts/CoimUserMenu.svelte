@@ -39,6 +39,8 @@
     onNavigate?: NavigateFn;
     translate?: TranslateFn;
     signOutHref?: string;
+    signOutMethod?: "get" | "post";
+    onSignOut?: () => void;
     class?: string;
   }
 
@@ -74,8 +76,8 @@
   ];
 
   let {
-    user = defaultUser,
-    accounts = defaultAccounts,
+    user: userProp,
+    accounts: accountsProp,
     activeAccountId,
     keepUserProfileOnAccountSwitch = false,
     showAccounts = true,
@@ -90,8 +92,15 @@
     onNavigate,
     translate = (k) => k,
     signOutHref = "/pages/auth/sign-in",
+    signOutMethod = "get",
+    onSignOut,
     class: className = "",
   }: Props = $props();
+
+  const user = $derived(userProp ?? defaultUser);
+  const accounts = $derived(
+    accountsProp !== undefined ? accountsProp : userProp !== undefined ? [] : defaultAccounts,
+  );
 
   const theme = getThemeContext();
 
@@ -137,17 +146,20 @@
   );
 
   const themeLabel = $derived(
-    theme.theme === "theme-blue"
-      ? resolveLabel(translate, "user-blue")
-      : theme.theme === "theme-green"
-        ? resolveLabel(translate, "user-green")
-        : theme.theme === "theme-orange"
-          ? resolveLabel(translate, "user-orange")
-          : resolveLabel(translate, "user-purple"),
+    theme.theme === "theme-indigo"
+      ? resolveLabel(translate, "user-indigo")
+      : theme.theme === "theme-blue"
+        ? resolveLabel(translate, "user-blue")
+        : theme.theme === "theme-green"
+          ? resolveLabel(translate, "user-green")
+          : theme.theme === "theme-orange"
+            ? resolveLabel(translate, "user-orange")
+            : resolveLabel(translate, "user-purple"),
   );
 
   const themeChoices: { value: ThemeVariant; labelKey: string; colorClass: string }[] = [
     { value: THEME_OPTIONS.PURPLE, labelKey: "user-purple", colorClass: "text-[#B124A4]" },
+    { value: THEME_OPTIONS.INDIGO, labelKey: "user-indigo", colorClass: "text-[#4A5FE1]" },
     { value: THEME_OPTIONS.BLUE, labelKey: "user-blue", colorClass: "text-[#007C9E]" },
     { value: THEME_OPTIONS.GREEN, labelKey: "user-green", colorClass: "text-[#3D8218]" },
     { value: THEME_OPTIONS.ORANGE, labelKey: "user-orange", colorClass: "text-[#B86300]" },
@@ -457,18 +469,40 @@
           </div>
 
           <div class="mt-6">
-            <a
-              href={signOutHref}
-              onclick={(e) => {
-                if (onNavigate) {
-                  e.preventDefault();
-                  go(signOutHref);
-                }
-              }}
-              class="border-grey-200 text-text-primary hover:bg-grey-200/10 font-body inline-flex w-full items-center justify-center rounded-xs border border-solid bg-transparent px-3.5 py-1.5 text-sm leading-4 font-medium no-underline transition-colors"
-            >
-              {resolveLabel(translate, "user-sign-out")}
-            </a>
+            {#if onSignOut}
+              <button
+                type="button"
+                onclick={() => {
+                  open = false;
+                  onSignOut();
+                }}
+                class="border-grey-200 text-text-primary hover:bg-grey-200/10 font-body inline-flex w-full cursor-pointer items-center justify-center rounded-xs border border-solid bg-transparent px-3.5 py-1.5 text-sm leading-4 font-medium transition-colors"
+              >
+                {resolveLabel(translate, "user-sign-out")}
+              </button>
+            {:else if signOutMethod === "post"}
+              <form method="POST" action={signOutHref} class="m-0 w-full">
+                <button
+                  type="submit"
+                  class="border-grey-200 text-text-primary hover:bg-grey-200/10 font-body inline-flex w-full cursor-pointer items-center justify-center rounded-xs border border-solid bg-transparent px-3.5 py-1.5 text-sm leading-4 font-medium transition-colors"
+                >
+                  {resolveLabel(translate, "user-sign-out")}
+                </button>
+              </form>
+            {:else}
+              <a
+                href={signOutHref}
+                onclick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    go(signOutHref);
+                  }
+                }}
+                class="border-grey-200 text-text-primary hover:bg-grey-200/10 font-body inline-flex w-full items-center justify-center rounded-xs border border-solid bg-transparent px-3.5 py-1.5 text-sm leading-4 font-medium no-underline transition-colors"
+              >
+                {resolveLabel(translate, "user-sign-out")}
+              </a>
+            {/if}
           </div>
         </div>
       </div>

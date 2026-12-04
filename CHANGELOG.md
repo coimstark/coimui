@@ -2,6 +2,16 @@
 
 All notable changes to `@coimui/svelte` and the CoimUI workspace are documented in this file.
 
+## [1.2.0] - 2026-12-04
+
+### Theme Preset, Components, Streaming & Accessibility Enhancements
+- Added first-class `THEME_OPTIONS.INDIGO` (`theme-indigo`) WCAG 2.1 AA light/dark theme preset (`themes/indigo.css`, `getThemeInitScript`, `CoimThemeConfiguration`, `CoimUserMenu`, and `DEFAULT_LAYOUT_LABELS`).
+- Added reusable `CoimEmptyState` component (`@coimui/svelte` and `@coimui/svelte/components`) and `emptySlot?: Snippet` plus keyboard row activation (`Enter` / `Space` on `onRowClick`) in `CoimDataGrid`.
+- Upgraded `CoimMarkdown` with module-cached synchronous `DOMPurify` sanitization (eliminating stale-frame flicker and per-token dynamic `import()` churn during high-frequency SSE streaming), hardened SSR sanitization, `streaming?: boolean` live indicator, and `externalLinksNewTab?: boolean`.
+- Upgraded `CoimOtpInput` so cell `0` accepts full-length native OS SMS/email autofill (`maxlength={length}`) without single-character truncation, alongside `ariaLabel`, `digitAriaLabel`, and opt-in `enableWebOtp` (`AbortController`).
+- Updated `CoimUserMenu` (and `CoimHeader` / `CoimAppShell`) to avoid leaking demo switch-account fixtures when a real `user` profile is supplied without `accounts`, and added `signOutMethod?: "get" | "post"` plus `onSignOut?: () => void` for CSRF-safe logout actions.
+- Added `locale` and `translate` i18n support to `CoimEventCalendar`, `"id": "Bahasa Indonesia"` fallback label in `DEFAULT_LAYOUT_LABELS`, and granular `"./plugins/*.svelte"` subpath exports in `@coimui/svelte`.
+
 ## [1.1.2] - 2026-11-28
 
 ### Sidebar Navigation & Accordion Fixes
