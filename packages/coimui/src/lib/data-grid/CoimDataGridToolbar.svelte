@@ -24,6 +24,8 @@
     aiAssistantEnabled?: boolean;
     aiAssistantOpen?: boolean;
     enableExport?: boolean;
+    showColumnSelector?: boolean;
+    showDensitySelector?: boolean;
     translate?: TranslateFn;
     onGlobalFilterChange?: (value: string) => void;
     onDensityChange?: (density: CoimDataGridDensity) => void;
@@ -51,6 +53,8 @@
     aiAssistantEnabled = false,
     aiAssistantOpen = false,
     enableExport = true,
+    showColumnSelector = true,
+    showDensitySelector = true,
     translate,
     onGlobalFilterChange,
     onDensityChange,
@@ -174,54 +178,58 @@
       {/if}
     {/if}
 
-    <div bind:this={columnsMenuEl} class="relative">
-      <button
-        type="button"
-        aria-expanded={columnsOpen}
-        class="border-grey-200 hover:bg-grey-25 inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-sm font-medium"
-        onclick={() => {
-          columnsOpen = !columnsOpen;
+    {#if showColumnSelector}
+      <div bind:this={columnsMenuEl} class="relative">
+        <button
+          type="button"
+          aria-expanded={columnsOpen}
+          class="border-grey-200 hover:bg-grey-25 inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-sm font-medium"
+          onclick={() => {
+            columnsOpen = !columnsOpen;
+          }}
+        >
+          <CiEyeOpen size="small" />
+          <span>{resolveDataGridLabel(translate, "data-grid-columns")}</span>
+        </button>
+
+        {#if columnsOpen}
+          <div
+            role="group"
+            aria-label={resolveDataGridLabel(translate, "data-grid-columns-toggle-aria")}
+            class="bg-background-paper border-grey-100 shadow-darker-sm absolute end-0 top-full z-20 mt-1 min-w-44 rounded-md border p-2"
+          >
+            {#each columns.filter((c) => c.hideable !== false) as col (col.id)}
+              {@const visible = columnVisibility[col.id] !== false}
+              <label class="hover:bg-grey-25 flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm">
+                <input
+                  type="checkbox"
+                  checked={visible}
+                  onchange={() => onColumnVisibilityToggle?.(col.id)}
+                />
+                <span>{col.headerName}</span>
+              </label>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    {/if}
+
+    {#if showDensitySelector}
+      <select
+        aria-label={resolveDataGridLabel(translate, "data-grid-density-aria")}
+        value={density}
+        class="border-grey-200 bg-background-paper rounded-md border px-2 py-1.5 text-sm"
+        onchange={(e) => {
+          const next = (e.currentTarget as HTMLSelectElement).value as CoimDataGridDensity;
+          density = next;
+          onDensityChange?.(next);
         }}
       >
-        <CiEyeOpen size="small" />
-        <span>{resolveDataGridLabel(translate, "data-grid-columns")}</span>
-      </button>
-
-      {#if columnsOpen}
-        <div
-          role="group"
-          aria-label={resolveDataGridLabel(translate, "data-grid-columns-toggle-aria")}
-          class="bg-background-paper border-grey-100 shadow-darker-sm absolute end-0 top-full z-20 mt-1 min-w-44 rounded-md border p-2"
-        >
-          {#each columns.filter((c) => c.hideable !== false) as col (col.id)}
-            {@const visible = columnVisibility[col.id] !== false}
-            <label class="hover:bg-grey-25 flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm">
-              <input
-                type="checkbox"
-                checked={visible}
-                onchange={() => onColumnVisibilityToggle?.(col.id)}
-              />
-              <span>{col.headerName}</span>
-            </label>
-          {/each}
-        </div>
-      {/if}
-    </div>
-
-    <select
-      aria-label={resolveDataGridLabel(translate, "data-grid-density-aria")}
-      value={density}
-      class="border-grey-200 bg-background-paper rounded-md border px-2 py-1.5 text-sm"
-      onchange={(e) => {
-        const next = (e.currentTarget as HTMLSelectElement).value as CoimDataGridDensity;
-        density = next;
-        onDensityChange?.(next);
-      }}
-    >
-      <option value="compact">{resolveDataGridLabel(translate, "data-grid-density-compact")}</option>
-      <option value="standard">{resolveDataGridLabel(translate, "data-grid-density-standard")}</option>
-      <option value="comfortable">{resolveDataGridLabel(translate, "data-grid-density-comfortable")}</option>
-    </select>
+        <option value="compact">{resolveDataGridLabel(translate, "data-grid-density-compact")}</option>
+        <option value="standard">{resolveDataGridLabel(translate, "data-grid-density-standard")}</option>
+        <option value="comfortable">{resolveDataGridLabel(translate, "data-grid-density-comfortable")}</option>
+      </select>
+    {/if}
 
     {#if enableExport}
       <button

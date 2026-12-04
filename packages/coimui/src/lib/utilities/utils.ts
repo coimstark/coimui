@@ -14,19 +14,45 @@ export function cn(...inputs: ClassValue[]): string {
   return coimTwMerge(clsx(inputs));
 }
 
-export function isPathMatch(pathname: string, href: string): boolean {
+export function isPathMatch(pathname: string, href: string, exact: boolean = false): boolean {
   if (!href) return false;
   const cleanPath = pathname.replace(/\/$/, "") || "/";
   const cleanHref = href.replace(/\/$/, "") || "/";
 
   if (cleanPath === cleanHref) return true;
-  if (cleanHref === "/") return cleanPath === "/";
+  if (exact || cleanHref === "/") return false;
   if (!cleanPath.startsWith(cleanHref)) return false;
 
   const pathParts = cleanPath.split("/");
   const menuParts = cleanHref.split("/");
 
   return pathParts.slice(0, menuParts.length).join("/") === cleanHref;
+}
+
+const HONORIFIC_OR_ENTITY_PREFIX_RE =
+  /^(?:prof|dr|ir|drs|dra|h|hj|kh|k\.h|r|rr|ns|apt|drg|bpk|bapak|ibu|sdr|sdri|tn|ny|mr|mrs|ms|pt|cv|ud|fa|firma|kkp|yayasan|koperasi)\.?\s+/i;
+
+/**
+ * Extracts 1-2 uppercase initials from personal, professional, or entity names,
+ * ignoring pre-nominal honorifics/titles (e.g. "Dr.", "Prof.", "PT") and
+ * post-nominal comma-separated degrees (e.g. ", S.E., M.Ak., BKP").
+ */
+export function extractDisplayInitials(name: string | null | undefined, fallback = "U"): string {
+  if (!name) return fallback;
+  let cleaned = name.split(",")[0]?.trim() ?? "";
+  let prev = "";
+  while (cleaned && cleaned !== prev) {
+    prev = cleaned;
+    cleaned = cleaned.replace(HONORIFIC_OR_ENTITY_PREFIX_RE, "").trim();
+  }
+  const source = cleaned || (name.split(",")[0]?.trim() ?? "");
+  const parts = source
+    .split(/\s+/)
+    .map((p) => p.replace(/^[^a-zA-Z0-9\u00C0-\u024F]+|[^a-zA-Z0-9\u00C0-\u024F]+$/g, ""))
+    .filter(Boolean);
+  if (parts.length === 0) return fallback;
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
 }
 
 export const currencyFormatter = new Intl.NumberFormat("en-US", {

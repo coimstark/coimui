@@ -92,5 +92,28 @@ describe("Phase C Layouts SSR Safety", () => {
     expect(shell.body).toContain("Contacts SSR");
     expect(shell.body).toContain("CRM");
     expect(shell.body).toContain("Settings");
+
+    const modernShell = render(CoimAppShell, {
+      props: {
+        items: [
+          { id: "home", label: "Beranda", href: "/app", section: "Utama" },
+          { id: "ai", label: "Konsultasi AI", href: "/app/ai", badge: 3 },
+        ],
+        currentPath: "/app/ai",
+        shellVariant: "modern",
+        user: { name: "Dr. Hendra Wijaya, S.E., M.Ak., BKP", email: "hendra@example.com" },
+        children: createRawSnippet(() => ({ render: () => "<div>Modern Workspace</div>" })),
+      },
+    });
+    expect(modernShell.body).toContain("Modern Workspace");
+    expect(modernShell.body).toContain("HW");
+
+    const splitAuth = render(CoimAuthLayout, {
+      props: {
+        variant: "split",
+        children: createRawSnippet(() => ({ render: () => "<div>Split Auth Form</div>" })),
+      },
+    });
+    expect(splitAuth.body).toContain("Split Auth Form");
   });
 });

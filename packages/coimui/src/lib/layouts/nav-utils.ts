@@ -90,16 +90,52 @@ export function resolveLabel(translate: TranslateFn | undefined, key: string): s
 }
 
 export function navItemMatchesPath(item: CoimNavItem, pathname: string): boolean {
-  if (item.href && isPathMatch(pathname, item.href)) return true;
+  if (item.href && isPathMatch(pathname, item.href, Boolean(item.exact))) return true;
   if (item.children && item.children.length > 0) {
     return item.children.some((child) => navItemMatchesPath(child, pathname));
   }
   return false;
 }
 
+function longestMatchingHrefLength(item: CoimNavItem, pathname: string): number {
+  let best = -1;
+  if (item.href && isPathMatch(pathname, item.href, Boolean(item.exact))) {
+    const cleanHref = item.href.replace(/\/$/, "") || "/";
+    best = Math.max(best, cleanHref === "/" ? 0 : cleanHref.length);
+  }
+  if (item.children && item.children.length > 0) {
+    for (const child of item.children) {
+      best = Math.max(best, longestMatchingHrefLength(child, pathname));
+    }
+  }
+  return best;
+}
+
 /**
- * Resolves the top-level navigation group owning `currentPath`, preferring exact/deep
- * descendant matches before falling back to a root `"/"` parent item.
+ * Checks whether `item` is the active item among `siblings` for `pathname`,
+ * automatically disambiguating shorter prefix routes (like `"/app"`) when a more
+ * specific sibling route (like `"/app/ai"`) matches `pathname`.
+ */
+export function isNavItemActiveAmongSiblings(
+  item: CoimNavItem,
+  pathname: string,
+  siblings?: CoimNavItem[],
+): boolean {
+  const myScore = longestMatchingHrefLength(item, pathname);
+  if (myScore < 0) return false;
+  if (!siblings || siblings.length <= 1) return true;
+  let maxSiblingScore = myScore;
+  for (const sib of siblings) {
+    if (sib.id === item.id || sib.hideInMenu) continue;
+    maxSiblingScore = Math.max(maxSiblingScore, longestMatchingHrefLength(sib, pathname));
+  }
+  return myScore >= maxSiblingScore;
+}
+
+/**
+ * Resolves the top-level navigation group owning `currentPath`, preferring the most
+ * specific matching route so shorter workspace roots (`/app`, `/mitra`, `/`) never
+ * shadow deeper sibling destinations (`/app/ai`, `/mitra/engagements`).
  */
 export function findPrimaryNavItem(
   items: CoimNavItem[],
@@ -107,20 +143,18 @@ export function findPrimaryNavItem(
   currentPath: string,
 ): CoimNavItem | undefined {
   const all = [...items, ...bottomItems];
+  let bestItem: CoimNavItem | undefined;
+  let bestScore = -1;
 
-  const exactChildOwner = all.find(
-    (item) =>
-      item.children &&
-      item.children.some((child) => child.href !== "/" && navItemMatchesPath(child, currentPath)),
-  );
-  if (exactChildOwner) return exactChildOwner;
+  for (const item of all) {
+    const score = longestMatchingHrefLength(item, currentPath);
+    if (score > bestScore) {
+      bestScore = score;
+      bestItem = item;
+    }
+  }
 
-  const nonRootMatch = all.find(
-    (item) => item.href !== "/" && navItemMatchesPath(item, currentPath),
-  );
-  if (nonRootMatch) return nonRootMatch;
-
-  return all.find((item) => navItemMatchesPath(item, currentPath));
+  return bestItem;
 }
 
 /**

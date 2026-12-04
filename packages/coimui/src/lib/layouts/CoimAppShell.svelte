@@ -2,6 +2,7 @@
   import { onMount, untrack, type Snippet } from "svelte";
   import { Tooltip } from "bits-ui";
   import { ThemeState, setThemeContext, tryGetThemeContext } from "../theme/theme-state.svelte.js";
+  import { MenuType } from "../theme/types.js";
   import { COIM_SCREENS } from "../utilities/screen.svelte.js";
   import { LayoutState, setLayoutContext } from "./layout-state.svelte.js";
   import CoimBackgroundWrapper from "./CoimBackgroundWrapper.svelte";
@@ -18,6 +19,7 @@
     CoimNotificationItem,
     CoimSearchItem,
     CoimShortcutItem,
+    CoimShellVariant,
     CoimUserAccount,
     CoimUserMenuLink,
     CoimUserProfile,
@@ -74,6 +76,8 @@
     showShortcuts?: boolean;
     showNotifications?: boolean;
     showVersionSelect?: boolean;
+    shellVariant?: CoimShellVariant;
+    leftHeaderExtra?: Snippet;
     rightActionsExtra?: Snippet;
     ctaSlot?: Snippet;
     children?: Snippet;
@@ -127,6 +131,8 @@
     showShortcuts = true,
     showNotifications = true,
     showVersionSelect = true,
+    shellVariant = "classic",
+    leftHeaderExtra,
     rightActionsExtra,
     ctaSlot,
     children,
@@ -141,7 +147,13 @@
         new LayoutState({
           storageKey: menuStorageKey ?? theme.storageKeys.leftMenuType,
           defaultMenuType: theme.defaults.leftMenuType,
-          menuDefaultWidth: theme.defaults.leftMenuWidth,
+          menuDefaultWidth:
+            shellVariant === "modern"
+              ? {
+                  ...theme.defaults.leftMenuWidth,
+                  [MenuType.SingleLayer]: { primary: 248, secondary: 0 },
+                }
+              : theme.defaults.leftMenuWidth,
           persist: persistMenu ?? theme.persist,
         }),
     ),
@@ -252,6 +264,8 @@
     {showShortcuts}
     {showNotifications}
     {showVersionSelect}
+    {shellVariant}
+    {leftHeaderExtra}
     {rightActionsExtra}
   />
 {/snippet}
@@ -281,6 +295,7 @@
     {onNavigate}
     {translate}
     {ctaSlot}
+    {shellVariant}
   />
 
   <CoimMain
@@ -291,6 +306,7 @@
     {showFooter}
     {fullHeight}
     {disableContentWrapper}
+    {shellVariant}
     {onNavigate}
     {translate}
   >

@@ -4,9 +4,36 @@
 
 @layer base {
   .theme-indigo {
-    --primary: 233 72% 55%;
-    --primary-light: 229 88% 68%;
-    --primary-dark: 235 68% 44%;
+    --background: 225 64% 98.4%;
+    --background-paper: 0 0% 100%;
+
+    --grey-20: 225 48% 97.4%;
+    --grey-25: 225 42% 95.8%;
+    --grey-50: 225 34% 91.5%;
+    --grey-100: 225 28% 86.5%;
+    --grey-200: 225 24% 79.5%;
+    --grey-300: 225 20% 72%;
+    --grey-400: 225 18% 64%;
+    --grey-500: 225 16% 56%;
+
+    --text-primary: 232 42% 11%;
+    --text-primary-light: 232 32% 20%;
+    --text-primary-dark: 232 48% 7%;
+
+    --text-secondary: 230 22% 35%;
+    --text-secondary-light: 230 18% 46%;
+    --text-secondary-dark: 230 26% 26%;
+
+    --text-disabled: 228 18% 64%;
+    --text-muted: 228 18% 58%;
+
+    --border-radius-2xl: 0.875rem;
+    --border-radius-3xl: 1rem;
+    --border-radius-4xl: 1.25rem;
+
+    --primary: 232 72% 58%;
+    --primary-light: 229 86% 68%;
+    --primary-dark: 234 68% 46%;
 
     --secondary: 187 79% 36%;
     --secondary-light: 187 79% 46%;
@@ -40,6 +67,33 @@
   }
 
   .theme-indigo.dark {
+    --background: 229 47% 9%;
+    --background-paper: 229 44% 13.5%;
+
+    --grey-20: 229 40% 16%;
+    --grey-25: 229 38% 18%;
+    --grey-50: 229 34% 22%;
+    --grey-100: 229 30% 27%;
+    --grey-200: 229 26% 33%;
+    --grey-300: 229 22% 40%;
+    --grey-400: 229 20% 48%;
+    --grey-500: 229 18% 56%;
+
+    --text-primary: 225 75% 96%;
+    --text-primary-light: 0 0% 100%;
+    --text-primary-dark: 225 50% 88%;
+
+    --text-secondary: 226 30% 74%;
+    --text-secondary-light: 226 36% 84%;
+    --text-secondary-dark: 226 24% 62%;
+
+    --text-disabled: 228 20% 46%;
+    --text-muted: 228 20% 50%;
+
+    --border-radius-2xl: 0.875rem;
+    --border-radius-3xl: 1rem;
+    --border-radius-4xl: 1.25rem;
+
     --primary: 228 89% 70%;
     --primary-light: 226 92% 78%;
     --primary-dark: 232 76% 58%;

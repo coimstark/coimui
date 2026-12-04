@@ -18,7 +18,8 @@ import {
   LayoutState,
   type CoimNavItem,
 } from "./index.js";
-import { findActiveAccordionChain, findPrimaryNavItem, resolveLabel } from "./nav-utils.js";
+import { findActiveAccordionChain, findPrimaryNavItem, isNavItemActiveAmongSiblings, resolveLabel } from "./nav-utils.js";
+import { extractDisplayInitials } from "../utilities/utils.js";
 
 const sampleItems: CoimNavItem[] = [
   {
@@ -632,5 +633,62 @@ describe("LayoutState & CoimAppShell", () => {
     await tick();
     expect(onNavigate).toHaveBeenCalledTimes(1);
     expect(onNavigate).toHaveBeenCalledWith("/settings/billing");
+  });
+
+  it("disambiguates sibling prefix routes (/app vs /app/ai), extracts honorific-free initials, and renders modern shell & split auth variants", async () => {
+    createMatchMediaController(true);
+    localStorage.setItem("coim-test-modern-nav", MenuType.SingleLayer);
+
+    expect(extractDisplayInitials("Dr. Hendra Wijaya, S.E., M.Ak., BKP")).toBe("HW");
+    expect(extractDisplayInitials("Prof. Dr. Ir. Budi Santoso, M.T.")).toBe("BS");
+    expect(extractDisplayInitials("PT Nusantara Maju Jaya")).toBe("NM");
+    expect(extractDisplayInitials("KKP Pratama Pajak")).toBe("PP");
+    expect(extractDisplayInitials("Sukarno")).toBe("SU");
+
+    const workspaceItems: CoimNavItem[] = [
+      { id: "home", label: "Beranda", href: "/app", section: "Menu Utama" },
+      { id: "ai", label: "Konsultasi AI", href: "/app/ai", badge: "Baru" },
+      { id: "engagements", label: "Pekerjaan Saya", href: "/app/engagements", badge: 2 },
+    ];
+
+    expect(findPrimaryNavItem(workspaceItems, [], "/app/ai")?.id).toBe("ai");
+    expect(isNavItemActiveAmongSiblings(workspaceItems[0], "/app/ai", workspaceItems)).toBe(false);
+    expect(isNavItemActiveAmongSiblings(workspaceItems[1], "/app/ai", workspaceItems)).toBe(true);
+    expect(isNavItemActiveAmongSiblings(workspaceItems[0], "/app", workspaceItems)).toBe(true);
+
+    const shell = render(CoimAppShell, {
+      props: {
+        items: workspaceItems,
+        currentPath: "/app/ai",
+        shellVariant: "modern",
+        menuStorageKey: "coim-test-modern-nav",
+        persistMenu: true,
+        user: { name: "Dr. Hendra Wijaya, S.E., M.Ak., BKP", email: "hendra@example.com" },
+      },
+    });
+    await tick();
+
+    const homeLink = shell.getByRole("link", { name: /Beranda/i });
+    const aiLink = shell.getByRole("link", { name: /Konsultasi AI/i });
+    expect(homeLink).not.toHaveAttribute("aria-current", "page");
+    expect(aiLink).toHaveAttribute("aria-current", "page");
+    expect(shell.getByText("Menu Utama")).toBeInTheDocument();
+    expect(shell.getByText("HW")).toBeInTheDocument();
+
+    const splitAside = createRawSnippet(() => ({
+      render: () => `<div data-testid="split-aside">Brand Trust Panel</div>`,
+    }));
+    const splitChild = createRawSnippet(() => ({
+      render: () => `<form data-testid="split-form">Sign In</form>`,
+    }));
+    const authSplit = render(CoimAuthLayout, {
+      props: {
+        variant: "split",
+        asideSlot: splitAside,
+        children: splitChild,
+      },
+    });
+    expect(authSplit.getByTestId("split-aside")).toBeInTheDocument();
+    expect(authSplit.getByTestId("split-form")).toBeInTheDocument();
   });
 });

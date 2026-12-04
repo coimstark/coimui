@@ -1,6 +1,7 @@
 export {
   cn,
   isPathMatch,
+  extractDisplayInitials,
   currencyFormatter,
   colorWithOpacity,
   resolveCssColor,

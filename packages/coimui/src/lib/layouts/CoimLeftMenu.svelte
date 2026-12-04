@@ -9,7 +9,13 @@
   import CoimLogo from "./CoimLogo.svelte";
   import CoimPrimaryItem from "./CoimPrimaryItem.svelte";
   import CoimSecondaryItem from "./CoimSecondaryItem.svelte";
-  import type { CoimNavItem, NavigateFn, OpenedAccordion, TranslateFn } from "./types.js";
+  import type {
+    CoimNavItem,
+    CoimShellVariant,
+    NavigateFn,
+    OpenedAccordion,
+    TranslateFn,
+  } from "./types.js";
 
   interface Props {
     items: CoimNavItem[];
@@ -22,6 +28,7 @@
     onNavigate?: NavigateFn;
     translate?: TranslateFn;
     ctaSlot?: Snippet;
+    shellVariant?: CoimShellVariant;
   }
 
   let {
@@ -35,7 +42,10 @@
     onNavigate,
     translate = (k) => k,
     ctaSlot,
+    shellVariant = "classic",
   }: Props = $props();
+
+  const isModern = $derived(shellVariant === "modern");
 
   const theme = getThemeContext();
   const layout = getLayoutContext();
@@ -239,6 +249,7 @@
   );
   const visiblePrimaryItems = $derived(items.filter((x) => !x.hideInMenu));
   const visibleBottomItems = $derived(bottomItems.filter((x) => !x.hideInMenu));
+  const allVisibleTopLevel = $derived([...visiblePrimaryItems, ...visibleBottomItems]);
   const activeVisibleChildren = $derived(
     (activeItem?.children ?? []).filter((x) => !x.hideInMenu),
   );
@@ -253,12 +264,24 @@
   aria-label="Primary navigation"
   class={cn(
     "bg-background fixed z-10",
-    theme.isTopNavContained ? "h-full" : "h-[calc(100%-4rem)]",
+    theme.isTopNavContained
+      ? "h-full"
+      : isModern
+        ? "h-[calc(100%-3.5rem)]"
+        : "h-[calc(100%-4rem)]",
   )}
 >
-  <div class="bg-background-paper shadow-darker-xs flex h-full w-full flex-row rounded-e-4xl">
+  <div
+    class={cn(
+      "bg-background-paper flex h-full w-full flex-row",
+      isModern ? "border-grey-50 border-e" : "shadow-darker-xs rounded-e-4xl",
+    )}
+  >
     <div
-      class="flex h-full shrink-0 grow-0 flex-col items-center overflow-x-hidden py-2.5! transition-all duration-(--layout-duration)"
+      class={cn(
+        "flex h-full shrink-0 grow-0 flex-col items-center overflow-x-hidden transition-all duration-(--layout-duration)",
+        isModern ? "py-2" : "py-2.5!",
+      )}
       style:width={layout.leftPrimaryCurrent !== MenuShowState.Hide && layout.leftMenuWidth.primary > 0
         ? `${layout.leftMenuWidth.primary}px`
         : "0px"}
@@ -268,7 +291,7 @@
           layout.leftMenuType === MenuType.SingleLayer &&
             layout.leftPrimaryCurrent !== MenuShowState.Hide &&
             layout.leftMenuWidth.primary > 0 &&
-            "overflow-y-scroll px-4 pt-2 pb-6",
+            (isModern ? "overflow-y-auto px-3 pt-1 pb-4" : "overflow-y-scroll px-4 pt-2 pb-6"),
           "absolute flex h-full min-h-full shrink-0 grow-0 flex-col items-center gap-0.5 overflow-y-auto",
           layout.leftMenuType === MenuType.Minimal &&
             layout.leftPrimaryCurrent !== MenuShowState.Hide &&
@@ -287,7 +310,12 @@
           <a
             href={homeHref}
             onclick={(e) => handleLinkClick(e, homeHref)}
-            class="flex h-16 w-full flex-none items-start justify-center pt-2 no-underline"
+            class={cn(
+              "flex w-full flex-none no-underline",
+              isModern
+                ? "border-grey-50 mb-2 h-12 items-center justify-start border-b px-2 pb-2"
+                : "h-16 items-start justify-center pt-2",
+            )}
           >
             {#if logoSlot}
               {@render logoSlot({ compact: false })}
@@ -330,17 +358,22 @@
             {@render customContentSnippet()}
           </div>
         {:else if layout.leftMenuType === MenuType.SingleLayer}
-          <div class="flex w-full flex-1 flex-col gap-1">
-            {#each visiblePrimaryItems as item (item.id)}
+          <div class={cn("flex w-full flex-1 flex-col", isModern ? "gap-0.5" : "gap-1")}>
+            {#each visiblePrimaryItems as item, idx (item.id)}
               <CoimSecondaryItem
                 class={cn(layout.leftShowBackdrop && "z-20")}
                 {item}
+                siblings={allVisibleTopLevel}
                 {currentPath}
                 indent={0}
                 {openedAccordions}
                 onToggleAccordion={(next) => (openedAccordions = next)}
                 {onNavigate}
                 {translate}
+                {shellVariant}
+                showSectionHeader={Boolean(
+                  item.section && item.section !== visiblePrimaryItems[idx - 1]?.section,
+                )}
                 onSelect={handleSingleLayerSelect}
               />
             {/each}
@@ -352,27 +385,40 @@
             </div>
           {/if}
 
-          <div class="mb-5 flex w-full flex-col gap-0.5">
-            {#each visibleBottomItems as item (item.id)}
-              <CoimSecondaryItem
-                class={cn(layout.leftShowBackdrop && "z-20")}
-                {item}
-                {currentPath}
-                indent={0}
-                {openedAccordions}
-                onToggleAccordion={(next) => (openedAccordions = next)}
-                {onNavigate}
-                {translate}
-                onSelect={handleSingleLayerSelect}
-              />
-            {/each}
-          </div>
+          {#if visibleBottomItems.length > 0}
+            <div
+              class={cn(
+                "flex w-full flex-col gap-0.5",
+                isModern ? "border-grey-50 mt-3 mb-2 border-t pt-2.5" : "mb-5",
+              )}
+            >
+              {#each visibleBottomItems as item, idx (item.id)}
+                <CoimSecondaryItem
+                  class={cn(layout.leftShowBackdrop && "z-20")}
+                  {item}
+                  siblings={allVisibleTopLevel}
+                  {currentPath}
+                  indent={0}
+                  {openedAccordions}
+                  onToggleAccordion={(next) => (openedAccordions = next)}
+                  {onNavigate}
+                  {translate}
+                  {shellVariant}
+                  showSectionHeader={Boolean(
+                    item.section && item.section !== visibleBottomItems[idx - 1]?.section,
+                  )}
+                  onSelect={handleSingleLayerSelect}
+                />
+              {/each}
+            </div>
+          {/if}
         {:else}
           <div class="flex w-full flex-1 flex-col gap-0.5">
             {#each visiblePrimaryItems as item (item.id)}
               <CoimPrimaryItem
                 class={cn(layout.leftShowBackdrop && "z-20")}
                 {item}
+                siblings={allVisibleTopLevel}
                 {currentPath}
                 onSelect={handleSelectPrimaryItem}
                 isActive={activeItem?.id === item.id}
@@ -387,6 +433,7 @@
               <CoimPrimaryItem
                 class={cn(layout.leftShowBackdrop && "z-20")}
                 {item}
+                siblings={allVisibleTopLevel}
                 {currentPath}
                 onSelect={handleSelectPrimaryItem}
                 isActive={activeItem?.id === item.id}
@@ -429,15 +476,20 @@
                   {/if}
                   <div class="flex h-full w-full flex-1 flex-col justify-between gap-2">
                     <div class="flex w-full flex-1 flex-col gap-1">
-                      {#each activeVisibleChildren as item (item.id)}
+                      {#each activeVisibleChildren as item, idx (item.id)}
                         <CoimSecondaryItem
                           {item}
+                          siblings={activeVisibleChildren}
                           {currentPath}
                           indent={0}
                           {openedAccordions}
                           onToggleAccordion={(next) => (openedAccordions = next)}
                           {onNavigate}
                           {translate}
+                          {shellVariant}
+                          showSectionHeader={Boolean(
+                            item.section && item.section !== activeVisibleChildren[idx - 1]?.section,
+                          )}
                           onSelect={(selected) => {
                             layout.setMenuSelectedSecondaryItem(selected);
                           }}

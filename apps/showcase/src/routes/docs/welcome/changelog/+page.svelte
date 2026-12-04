@@ -4,6 +4,11 @@
 
   const releases = [
     {
+      version: "v1.3.0",
+      date: "Dec 2026",
+      notes: "Added shellVariant=\"modern\" across CoimAppShell/CoimHeader/CoimLeftMenu/CoimMain with section headers, badge counters, and ⌘K search trigger, CoimAuthLayout variant=\"split\", sibling active-route disambiguation (/app vs /app/ai), honorific-aware extractDisplayInitials, upgraded theme-indigo high-contrast tokens, and CoimDataGrid showColumnSelector & showDensitySelector props.",
+    },
+    {
       version: "v1.2.0",
       date: "Dec 2026",
       notes: "Added theme-indigo preset, CoimEmptyState, CoimDataGrid emptySlot & keyboard row activation, zero-flicker synchronous streaming DOMPurify in CoimMarkdown, multi-digit native OTP autofill & WebOTP in CoimOtpInput, CSRF-safe POST sign-out & account isolation in CoimUserMenu, i18n CoimEventCalendar, and ./plugins/*.svelte exports.",

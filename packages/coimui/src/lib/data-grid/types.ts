@@ -171,6 +171,8 @@ export interface CoimDataGridProps<TData extends Record<string, unknown> = Recor
   selectedRowIds?: string[];
   density?: CoimDataGridDensity;
   showToolbar?: boolean;
+  showColumnSelector?: boolean;
+  showDensitySelector?: boolean;
   showColumnFilters?: boolean;
   groupable?: boolean;
   virtualize?: boolean;

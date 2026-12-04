@@ -2,10 +2,15 @@ import type { Snippet } from "svelte";
 import type { IconName } from "../icons/icon-map.js";
 import type { CoimColor } from "../theme/types.js";
 
+export type CoimShellVariant = "classic" | "modern";
+
 export interface CoimNavItem {
   id: string;
   label: string;
   description?: string;
+  section?: string;
+  badge?: string | number;
+  exact?: boolean;
   listIcon?: IconName;
   icon?: IconName;
   href?: string;

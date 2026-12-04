@@ -11,7 +11,7 @@
   import CoimIcon from "../icons/CoimIcon.svelte";
   import { getThemeContext } from "../theme/theme-state.svelte.js";
   import { THEME_OPTIONS, type ModeVariant, type ThemeVariant } from "../theme/types.js";
-  import { cn } from "../utilities/utils.js";
+  import { cn, extractDisplayInitials } from "../utilities/utils.js";
   import { resolveLabel } from "./nav-utils.js";
   import type {
     CoimLocaleOption,
@@ -119,10 +119,7 @@
   );
 
   function getInitials(name: string): string {
-    const parts = name.trim().split(/\s+/).filter(Boolean);
-    if (parts.length === 0) return "U";
-    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-    return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
+    return extractDisplayInitials(name, "U");
   }
 
   function go(href: string) {

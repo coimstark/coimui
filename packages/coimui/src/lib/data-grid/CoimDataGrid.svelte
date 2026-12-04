@@ -94,6 +94,8 @@
     selectedRowIds = $bindable<string[]>([]),
     density = $bindable<CoimDataGridDensity>("standard"),
     showToolbar = true,
+    showColumnSelector = true,
+    showDensitySelector = true,
     showColumnFilters = false,
     groupable = false,
     virtualize = false,
@@ -1237,6 +1239,8 @@
       {groupable}
       {grouping}
       {enableExport}
+      {showColumnSelector}
+      {showDensitySelector}
       pivotable={Boolean(effectivePivotConfig)}
       pivotMode={pivotActive}
       {pivotPanelOpen}

@@ -2,12 +2,13 @@
   import { Tooltip } from "bits-ui";
   import CoimIcon from "../icons/CoimIcon.svelte";
   import { MenuType } from "../theme/types.js";
-  import { cn, isPathMatch } from "../utilities/utils.js";
-  import { navItemMatchesPath, resolveLabel } from "./nav-utils.js";
+  import { cn } from "../utilities/utils.js";
+  import { isNavItemActiveAmongSiblings, resolveLabel } from "./nav-utils.js";
   import type { CoimNavItem, TranslateFn } from "./types.js";
 
   interface Props {
     item: CoimNavItem;
+    siblings?: CoimNavItem[];
     currentPath: string;
     onSelect: (item: CoimNavItem) => void;
     isActive: boolean;
@@ -18,6 +19,7 @@
 
   let {
     item,
+    siblings,
     currentPath,
     onSelect,
     isActive,
@@ -30,11 +32,7 @@
 
   const selected = $derived.by(() => {
     if (!item) return false;
-    if (item.children && item.children.some((child) => navItemMatchesPath(child, currentPath))) {
-      return true;
-    }
-    if (item.href && isPathMatch(currentPath, item.href)) return true;
-    return false;
+    return isNavItemActiveAmongSiblings(item, currentPath, siblings);
   });
 
   const activeColorClass = $derived(

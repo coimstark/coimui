@@ -24,6 +24,7 @@
     advancedSearchHref?: string;
     onNavigate?: NavigateFn;
     translate?: TranslateFn;
+    triggerVariant?: "icon" | "pill";
     class?: string;
   }
 
@@ -108,6 +109,7 @@
     advancedSearchHref,
     onNavigate,
     translate = (k) => k,
+    triggerVariant = "icon",
     class: className = "",
   }: Props = $props();
   const theme = getThemeContext();
@@ -200,6 +202,26 @@
   const userResults = $derived(filteredItems.filter((i) => i.category === "users"));
 </script>
 
+{#if triggerVariant === "pill"}
+  <button
+    type="button"
+    aria-label={resolveLabel(translate, "search-label")}
+    onclick={openDialog}
+    class={cn(
+      "border-grey-50 bg-grey-20 hover:bg-grey-25 hover:border-grey-100 text-text-secondary inline-flex h-9 cursor-pointer items-center gap-2.5 rounded-lg border px-3 text-sm transition-colors",
+      open && "border-primary/40 text-primary",
+      className,
+    )}
+  >
+    <CiSearch size={16} class="shrink-0" />
+    <span class="hidden max-w-48 truncate sm:inline">{resolveLabel(translate, "search-placeholder")}</span>
+    <kbd
+      class="border-grey-100 bg-background-paper text-text-secondary hidden rounded px-1.5 py-0.5 font-mono text-[11px] leading-none font-medium md:inline-block"
+    >
+      {isMac ? "⌘K" : "Ctrl K"}
+    </kbd>
+  </button>
+{:else}
 <Tooltip.Root>
   <Tooltip.Trigger>
     {#snippet child({ props })}
@@ -231,6 +253,7 @@
     </Tooltip.Content>
   </Tooltip.Portal>
 </Tooltip.Root>
+{/if}
 
 <dialog
   bind:this={dialogEl}

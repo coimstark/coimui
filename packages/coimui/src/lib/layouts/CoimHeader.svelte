@@ -19,6 +19,7 @@
     CoimNotificationItem,
     CoimSearchItem,
     CoimShortcutItem,
+    CoimShellVariant,
     CoimUserAccount,
     CoimUserMenuLink,
     CoimUserProfile,
@@ -62,6 +63,8 @@
     showShortcuts?: boolean;
     showNotifications?: boolean;
     showVersionSelect?: boolean;
+    shellVariant?: CoimShellVariant;
+    leftHeaderExtra?: Snippet;
     rightActionsExtra?: Snippet;
   }
 
@@ -100,8 +103,12 @@
     showShortcuts = true,
     showNotifications = true,
     showVersionSelect = true,
+    shellVariant = "classic",
+    leftHeaderExtra,
     rightActionsExtra,
   }: Props = $props();
+
+  const isModern = $derived(shellVariant === "modern");
 
   const theme = getThemeContext();
   const layout = getLayoutContext();
@@ -129,17 +136,25 @@
   }
 </script>
 
-<header class={cn("sticky top-0 h-16 w-full", theme.isTopNavContained && !layout.showLeftMobileButton ? "z-5" : "z-20")}>
+<header
+  class={cn(
+    "sticky top-0 w-full",
+    isModern ? "h-14" : "h-16",
+    theme.isTopNavContained && !layout.showLeftMobileButton ? "z-5" : "z-20",
+  )}
+>
   <div
     class={cn(
       "flex h-full w-full flex-none flex-row items-center",
-      theme.isTopNavContained
-        ? "shadow-grey-100 rounded-b-3xl bg-transparent shadow-[0_1px_0_0] backdrop-blur-xl"
-        : "shadow-darker-xs bg-background-paper rounded-b-3xl",
+      isModern
+        ? "border-grey-50 bg-background/90 border-b backdrop-blur-md"
+        : theme.isTopNavContained
+          ? "shadow-grey-100 rounded-b-3xl bg-transparent shadow-[0_1px_0_0] backdrop-blur-xl"
+          : "shadow-darker-xs bg-background-paper rounded-b-3xl",
     )}
-    style:padding="0 var(--main-padding)"
+    style:padding={isModern ? "0 1.25rem" : "0 var(--main-padding)"}
   >
-    {#if !theme.isTopNavContained}
+    {#if !theme.isTopNavContained && !isModern}
       <div
         aria-hidden="true"
         class={cn(
@@ -190,13 +205,21 @@
           <CoimVersionSelect {versions} onSelectVersion={handleVersionSelect} {onNavigate} />
         </div>
       {/if}
+
+      {@render leftHeaderExtra?.()}
     </div>
 
     <!-- Right buttons -->
-    <div class="flex flex-row items-center sm:gap-1">
-      <div class={cn("flex-row items-center sm:flex! sm:gap-1", rightButtonsVisibleMobile ? "flex" : "hidden")}>
+    <div class="flex flex-row items-center sm:gap-1.5">
+      <div class={cn("flex-row items-center sm:flex! sm:gap-1.5", rightButtonsVisibleMobile ? "flex" : "hidden")}>
         {#if showSearch}
-          <CoimSearchDialog items={searchItems} {advancedSearchHref} {onNavigate} {translate} />
+          <CoimSearchDialog
+            items={searchItems}
+            {advancedSearchHref}
+            {onNavigate}
+            {translate}
+            triggerVariant={isModern ? "pill" : "icon"}
+          />
         {/if}
         {#if showShortcuts}
           <CoimShortcutsMenu {shortcuts} {onNavigate} />

@@ -6,7 +6,13 @@
   import { findPrimaryNavItem } from "./nav-utils.js";
   import CoimContentWrapper from "./CoimContentWrapper.svelte";
   import CoimFooter from "./CoimFooter.svelte";
-  import type { CoimFooterLink, CoimNavItem, NavigateFn, TranslateFn } from "./types.js";
+  import type {
+    CoimFooterLink,
+    CoimNavItem,
+    CoimShellVariant,
+    NavigateFn,
+    TranslateFn,
+  } from "./types.js";
 
   interface Props {
     items: CoimNavItem[];
@@ -16,6 +22,7 @@
     showFooter?: boolean;
     fullHeight?: boolean;
     disableContentWrapper?: boolean;
+    shellVariant?: CoimShellVariant;
     onNavigate?: NavigateFn;
     translate?: TranslateFn;
     headerSlot?: Snippet;
@@ -30,11 +37,14 @@
     showFooter = true,
     fullHeight = false,
     disableContentWrapper = false,
+    shellVariant = "classic",
     onNavigate,
     translate,
     headerSlot,
     children,
   }: Props = $props();
+
+  const isModern = $derived(shellVariant === "modern");
 
   const layout = getLayoutContext();
 
@@ -66,7 +76,15 @@
   style:padding-inline-start={`${mainPadding}px`}
 >
   {@render headerSlot?.()}
-  <div class={cn(fullHeight ? "flex h-[calc(100dvh-4rem)] min-h-0 flex-1 flex-col overflow-hidden" : "min-h-[calc(100vh-7rem)]")}>
+  <div
+    class={cn(
+      fullHeight
+        ? isModern
+          ? "flex h-[calc(100dvh-3.5rem)] min-h-0 flex-1 flex-col overflow-hidden"
+          : "flex h-[calc(100dvh-4rem)] min-h-0 flex-1 flex-col overflow-hidden"
+        : "min-h-[calc(100vh-7rem)]",
+    )}
+  >
     {#if disableContentWrapper}
       {@render children?.()}
     {:else}

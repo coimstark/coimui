@@ -853,4 +853,20 @@ describe("CoimDataGrid", () => {
     await fireEvent.click(view.getByRole("button", { name: "Close pivot field configurator" }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("hides column and density selectors when showColumnSelector and showDensitySelector are false", async () => {
+    const view = render(CoimDataGrid, {
+      props: {
+        rows: sampleRows,
+        columns: sampleColumns as unknown as CoimDataGridColumn[],
+        showColumnSelector: false,
+        showDensitySelector: false,
+        enableExport: false,
+      },
+    });
+    await tick();
+
+    expect(view.queryByRole("button", { name: /Columns/i })).toBeNull();
+    expect(view.queryByLabelText(/Row density/i)).toBeNull();
+  });
 });
