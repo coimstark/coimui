@@ -13,7 +13,7 @@
   import CiSlashHexagon from "../icons/ui/CiSlashHexagon.svelte";
   import CiStructure from "../icons/ui/CiStructure.svelte";
   import CiUsers from "../icons/ui/CiUsers.svelte";
-  import CoimIcon from "../icons/CoimIcon.svelte";
+  import CoimLayoutIcon from "./CoimLayoutIcon.svelte";
   import { getThemeContext } from "../theme/theme-state.svelte.js";
   import { cn } from "../utilities/utils.js";
   import { resolveLabel } from "./nav-utils.js";
@@ -62,7 +62,7 @@
       subtitle: "Inputs, Surfaces & Data Display",
       href: "/components",
       category: "categories",
-      icon: "CiController",
+      icon: CiController,
       iconBgClass: "bg-primary-light/10",
       iconColorClass: "text-primary",
     },
@@ -72,7 +72,7 @@
       subtitle: "ISO calendar & clock controls",
       href: "/date-pickers",
       category: "categories",
-      icon: "CiDocumentCode",
+      icon: CiDocumentCode,
       iconBgClass: "bg-secondary-light/10",
       iconColorClass: "text-secondary",
     },
@@ -82,7 +82,7 @@
       subtitle: "Zod 4 & Superforms schemas",
       href: "/forms",
       category: "categories",
-      icon: "CiBriefcase",
+      icon: CiBriefcase,
       iconBgClass: "bg-accent-1/10",
       iconColorClass: "text-accent-1",
     },
@@ -228,7 +228,10 @@
       <button
         {...props}
         type="button"
-        aria-label="Open search"
+        aria-label={(() => {
+          const t = translate("open-search");
+          return t === "open-search" ? "Open search" : t;
+        })()}
         onclick={openDialog}
         class={cn(
           "icon-only hover-icon-shrink hover:bg-grey-25 text-text-primary inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent transition-all",
@@ -413,7 +416,7 @@
                         )}
                       >
                         {#if item.icon}
-                          <CoimIcon
+                          <CoimLayoutIcon
                             icon={item.icon}
                             size="medium"
                             class={item.iconColorClass ?? "text-primary"}

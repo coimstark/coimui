@@ -7,6 +7,7 @@
 
   interface Props {
     id?: string;
+    name?: string;
     value?: number | null;
     min?: number;
     max?: number;
@@ -22,12 +23,15 @@
     fullWidth?: boolean;
     placeholder?: string;
     label?: string;
+    decreaseAriaLabel?: string;
+    increaseAriaLabel?: string;
     onValueChange?: (value: number | null) => void;
     class?: string;
   }
 
   let {
     id: idProp,
+    name,
     value = $bindable<number | null>(0),
     min,
     max,
@@ -43,6 +47,8 @@
     fullWidth: fullWidthProp,
     placeholder,
     label,
+    decreaseAriaLabel = "Decrease value",
+    increaseAriaLabel = "Increase value",
     onValueChange,
     class: className = "",
   }: Props = $props();
@@ -135,7 +141,7 @@
   >
     <button
       type="button"
-      aria-label="Decrease value"
+      aria-label={decreaseAriaLabel}
       disabled={isDisabled || isReadOnly || (min !== undefined && (value ?? 0) <= min)}
       onclick={() => stepBy(-step)}
       class="text-text-secondary hover:text-primary inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent transition-colors disabled:pointer-events-none disabled:opacity-40"
@@ -145,6 +151,7 @@
 
     <input
       id={resolvedId}
+      {name}
       type="number"
       inputmode="decimal"
       value={value ?? ""}
@@ -166,7 +173,7 @@
 
     <button
       type="button"
-      aria-label="Increase value"
+      aria-label={increaseAriaLabel}
       disabled={isDisabled || isReadOnly || (max !== undefined && (value ?? 0) >= max)}
       onclick={() => stepBy(step)}
       class="text-text-secondary hover:text-primary inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent transition-colors disabled:pointer-events-none disabled:opacity-40"

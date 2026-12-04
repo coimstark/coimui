@@ -38,21 +38,28 @@
 
   $effect(() => {
     if (typeof window === "undefined" || !listEl) return;
+    const itemsSignature = items.map((i) => `${i.id}:${Boolean(i.disabled)}`).join("\u0000");
+    void itemsSignature;
     let cleanups: Array<() => void> = [];
     let cancelled = false;
 
-    void import("@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter").then(
-      ({ draggable, dropTargetForElements }) => {
+    void import("@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter")
+      .then(({ draggable, dropTargetForElements }) => {
         if (cancelled || !listEl) return;
         const rows = Array.from(listEl.querySelectorAll<HTMLLIElement>("li[data-sort-id]"));
         for (const rowEl of rows) {
           const id = rowEl.dataset.sortId;
           if (!id) continue;
+          const itemObj = items.find((i) => i.id === id);
+          if (!itemObj?.disabled) {
+            cleanups.push(
+              draggable({
+                element: rowEl,
+                getInitialData: () => ({ id }),
+              }),
+            );
+          }
           cleanups.push(
-            draggable({
-              element: rowEl,
-              getInitialData: () => ({ id }),
-            }),
             dropTargetForElements({
               element: rowEl,
               onDrop: ({ source }) => {
@@ -60,13 +67,14 @@
                 if (!sourceId || sourceId === id) return;
                 const fromIdx = items.findIndex((i) => i.id === sourceId);
                 const toIdx = items.findIndex((i) => i.id === id);
+                if (items[fromIdx]?.disabled) return;
                 moveItem(fromIdx, toIdx);
               },
             }),
           );
         }
-      },
-    );
+      })
+      .catch(() => {});
 
     return () => {
       cancelled = true;

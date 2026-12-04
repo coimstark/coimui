@@ -8,6 +8,8 @@
   import { cn } from "../utilities/utils.js";
 
   interface Props {
+    id?: string;
+    name?: string;
     value?: DateValue;
     placeholder?: DateValue;
     open?: boolean;
@@ -21,12 +23,17 @@
     minValue?: DateValue;
     maxValue?: DateValue;
     locale?: string;
+    clearLabel?: string;
+    todayLabel?: string;
+    openCalendarLabel?: string;
     onValueChange?: (value: DateValue | undefined) => void;
     onOpenChange?: (open: boolean) => void;
     class?: string;
   }
 
   let {
+    id,
+    name,
     value = $bindable<DateValue | undefined>(undefined),
     placeholder = $bindable<DateValue | undefined>(undefined),
     open = $bindable(false),
@@ -40,6 +47,9 @@
     minValue,
     maxValue,
     locale = "en",
+    clearLabel = "Clear",
+    todayLabel = "Today",
+    openCalendarLabel = "Open calendar",
     onValueChange,
     onOpenChange,
     class: className = "",
@@ -66,13 +76,16 @@
   }}
 >
   <div class={cn("coim-date-field-wrap", error && "coim-error", className)}>
+    {#if name}
+      <input type="hidden" {name} value={value ? value.toString() : ""} />
+    {/if}
     {#if label}
       <DatePicker.Label class="coim-date-field-label">
         {label}{required ? " *" : ""}
       </DatePicker.Label>
     {/if}
 
-    <DatePicker.Input class="coim-date-input">
+    <DatePicker.Input {id} class="coim-date-input">
       {#snippet children({ segments })}
         {#each segments as { part, value: segVal }, idx (`${idx}-${part}`)}
           {#if part === "literal"}
@@ -98,7 +111,7 @@
               <CiCross size="small" />
             </button>
           {/if}
-          <DatePicker.Trigger aria-label="Open calendar" class="coim-date-trigger ms-0!">
+          <DatePicker.Trigger aria-label={openCalendarLabel} class="coim-date-trigger ms-0!">
             <CiCalendar size="small" />
           </DatePicker.Trigger>
         </span>
@@ -160,7 +173,7 @@
                 onValueChange?.(undefined);
               }}
             >
-              Clear
+              {clearLabel}
             </button>
             <button
               type="button"
@@ -173,7 +186,7 @@
                 open = false;
               }}
             >
-              Today
+              {todayLabel}
             </button>
           </div>
         {/snippet}

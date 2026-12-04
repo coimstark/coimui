@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Tooltip } from "bits-ui";
-  import CoimIcon from "../icons/CoimIcon.svelte";
+  import CoimLayoutIcon from "./CoimLayoutIcon.svelte";
   import { MenuType } from "../theme/types.js";
   import { cn } from "../utilities/utils.js";
   import { isNavItemActiveAmongSiblings, resolveLabel } from "./nav-utils.js";
@@ -58,8 +58,9 @@
       )}
     >
       {#if item.icon}
-        <CoimIcon
+        <CoimLayoutIcon
           variant={selected ? "contained" : "outlined"}
+          active={selected || isActive}
           icon={item.icon}
           size="large"
           strokeWidth={0.75}
@@ -90,8 +91,9 @@
       )}
     >
       {#if item.icon}
-        <CoimIcon
+        <CoimLayoutIcon
           variant={selected ? "contained" : "outlined"}
+          active={selected || isActive}
           icon={item.icon}
           size="large"
           strokeWidth={0.75}
@@ -131,8 +133,9 @@
               )}
             >
               {#if item.icon}
-                <CoimIcon
+                <CoimLayoutIcon
                   variant={selected ? "contained" : "outlined"}
+                  active={selected || isActive}
                   icon={item.icon}
                   size={24}
                   class={cn(
@@ -157,8 +160,9 @@
               )}
             >
               {#if item.icon}
-                <CoimIcon
+                <CoimLayoutIcon
                   variant={selected ? "contained" : "outlined"}
+                  active={selected || isActive}
                   icon={item.icon}
                   size={24}
                   class={cn(

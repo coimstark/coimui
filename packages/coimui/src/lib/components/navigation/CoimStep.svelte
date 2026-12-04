@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { onDestroy, untrack, type Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { cn } from "../../utilities/utils.js";
   import { getStepperContext, setStepContext } from "./context.js";
@@ -26,9 +26,18 @@
   }: Props = $props();
 
   const stepperCtx = getStepperContext();
-  const autoIndex = stepperCtx.assignIndex();
+  const stepToken = Symbol("coim-step-instance");
+  const initialOrder = untrack(() =>
+    indexProp === undefined ? stepperCtx.assignIndex() : indexProp,
+  );
+  const unregister = stepperCtx.registerStep(stepToken);
+  onDestroy(unregister);
 
-  const stepIndex = $derived(indexProp ?? autoIndex);
+  const stepIndex = $derived.by(() => {
+    if (indexProp !== undefined) return indexProp;
+    const dynamicIdx = stepperCtx.indexOfStep(stepToken);
+    return dynamicIdx >= 0 ? dynamicIdx : initialOrder;
+  });
   const isActive = $derived(activeProp ?? (!disabled && stepperCtx.activeStep === stepIndex));
   const isCompleted = $derived(
     completedProp ?? (!isActive && stepIndex < stepperCtx.activeStep),

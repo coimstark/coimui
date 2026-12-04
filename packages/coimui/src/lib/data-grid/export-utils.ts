@@ -1,4 +1,3 @@
-import Papa from "papaparse";
 import type { CoimDataGridColumn, CoimDataGridExportOptions } from "./types.js";
 
 function resolveColumnRawValue<TData extends Record<string, unknown>>(
@@ -21,6 +20,17 @@ function formatColumnValue<TData extends Record<string, unknown>>(
   return String(raw);
 }
 
+function escapeCsvCell(value: string): string {
+  if (/[",\r\n]/.test(value) || /^\s|\s$/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
+function serializeCsvRow(cells: string[]): string {
+  return cells.map(escapeCsvCell).join(",");
+}
+
 export function buildCsvContent<TData extends Record<string, unknown>>(
   rows: TData[],
   columns: CoimDataGridColumn<TData>[],
@@ -29,14 +39,14 @@ export function buildCsvContent<TData extends Record<string, unknown>>(
   const includeHeaders = options.includeHeaders ?? true;
   const exportable = columns.filter((col) => col.type !== "actions");
 
-  const dataRows = rows.map((row) => exportable.map((col) => formatColumnValue(row, col)));
+  const lines: string[] = [];
   if (includeHeaders) {
-    return Papa.unparse({
-      fields: exportable.map((c) => c.headerName),
-      data: dataRows,
-    });
+    lines.push(serializeCsvRow(exportable.map((c) => c.headerName)));
   }
-  return Papa.unparse(dataRows);
+  for (const row of rows) {
+    lines.push(serializeCsvRow(exportable.map((col) => formatColumnValue(row, col))));
+  }
+  return lines.join("\r\n");
 }
 
 export function downloadCsvExport<TData extends Record<string, unknown>>(
@@ -47,7 +57,7 @@ export function downloadCsvExport<TData extends Record<string, unknown>>(
   const csv = buildCsvContent(rows, columns, options);
   if (typeof window !== "undefined" && (options.download ?? true)) {
     const filename = options.filename ?? "coimui-data-export.csv";
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -66,7 +76,8 @@ export async function exportDataGridToExcel<TData extends Record<string, unknown
   options: CoimDataGridExportOptions = {},
 ): Promise<ArrayBuffer> {
   const ExcelJS = await import("exceljs");
-  const Workbook = ExcelJS.Workbook ?? (ExcelJS as unknown as { default: typeof ExcelJS }).default.Workbook;
+  const Workbook =
+    ExcelJS.Workbook ?? (ExcelJS as unknown as { default: typeof ExcelJS }).default.Workbook;
   const workbook = new Workbook();
   const sheet = workbook.addWorksheet(options.sheetName ?? "Data");
   const exportable = columns.filter((col) => col.type !== "actions");

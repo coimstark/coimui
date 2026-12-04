@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CoimIcon from "../icons/CoimIcon.svelte";
+  import CoimLayoutIcon from "./CoimLayoutIcon.svelte";
   import CiSearch from "../icons/ui/CiSearch.svelte";
   import CiCross from "../icons/ui/CiCross.svelte";
   import { cn, isPathMatch } from "../utilities/utils.js";
@@ -107,7 +107,7 @@
                 : "bg-secondary-light/10 text-secondary",
             )}
           >
-            <CoimIcon icon={item.icon} size="large" />
+            <CoimLayoutIcon icon={item.icon} size="large" />
           </div>
         {/if}
 

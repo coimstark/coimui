@@ -1,8 +1,12 @@
 <script lang="ts">
   import { Popover, Tooltip } from "bits-ui";
-  import CoimIcon from "../icons/CoimIcon.svelte";
+  import CiBag from "../icons/ui/CiBag.svelte";
   import CiCells from "../icons/ui/CiCells.svelte";
+  import CiPercent from "../icons/ui/CiPercent.svelte";
   import CiPlus from "../icons/ui/CiPlus.svelte";
+  import CiTelescope from "../icons/ui/CiTelescope.svelte";
+  import CiUsers from "../icons/ui/CiUsers.svelte";
+  import CoimLayoutIcon from "./CoimLayoutIcon.svelte";
   import { getThemeContext } from "../theme/theme-state.svelte.js";
   import { cn } from "../utilities/utils.js";
   import type { CoimShortcutItem, NavigateFn } from "./types.js";
@@ -20,7 +24,7 @@
       label: "Components",
       description: "/components",
       href: "/components",
-      icon: "CiBag",
+      icon: CiBag,
       bgClass: "bg-primary-light/10",
       colorClass: "text-primary",
     },
@@ -29,7 +33,7 @@
       label: "Data Grid",
       description: "/data-grid",
       href: "/data-grid",
-      icon: "CiCells",
+      icon: CiCells,
       bgClass: "bg-secondary-light/10",
       colorClass: "text-secondary",
     },
@@ -38,7 +42,7 @@
       label: "Charts",
       description: "/charts",
       href: "/charts",
-      icon: "CiPercent",
+      icon: CiPercent,
       bgClass: "bg-accent-1-light/10",
       colorClass: "text-accent-1",
     },
@@ -47,7 +51,7 @@
       label: "Forms",
       description: "/forms",
       href: "/forms",
-      icon: "CiUsers",
+      icon: CiUsers,
       bgClass: "bg-accent-2-light/10",
       colorClass: "text-accent-2",
     },
@@ -56,7 +60,7 @@
       label: "Analytics",
       description: "/dashboards/analytics",
       href: "/dashboards/analytics",
-      icon: "CiTelescope",
+      icon: CiTelescope,
       bgClass: "bg-accent-4-light/10",
       colorClass: "text-accent-4",
     },
@@ -95,7 +99,7 @@
       label,
       description: href,
       href,
-      icon: "CiCells",
+      icon: CiCells,
       bgClass: "bg-primary-light/10",
       colorClass: "text-primary",
     };
@@ -179,7 +183,7 @@
                     sc.bgClass ?? "bg-primary-light/10",
                   )}
                 >
-                  <CoimIcon icon={sc.icon} size="medium" class={sc.colorClass ?? "text-primary"} />
+                  <CoimLayoutIcon icon={sc.icon} size="medium" class={sc.colorClass ?? "text-primary"} />
                 </span>
                 <span class="flex min-w-0 flex-1 flex-col">
                   <span class="font-body text-text-primary text-base leading-4 font-semibold">

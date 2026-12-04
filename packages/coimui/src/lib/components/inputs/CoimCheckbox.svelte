@@ -56,7 +56,7 @@
   const labelCtx = tryGetControlLabelContext();
   const formCtx = tryGetFormControlContext();
 
-  const resolvedId = $derived(idProp ?? labelCtx?.id);
+  const resolvedId = $derived(idProp ?? labelCtx?.id ?? formCtx?.id);
   const isDisabled = $derived(disabledProp ?? labelCtx?.disabled ?? formCtx?.disabled ?? false);
   const isReadOnly = $derived(readonlyProp ?? formCtx?.readOnly ?? false);
   const isRequired = $derived(requiredProp ?? formCtx?.required ?? false);

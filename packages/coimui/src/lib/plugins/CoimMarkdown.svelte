@@ -27,6 +27,7 @@
 <script lang="ts">
   import { marked } from "marked";
   import { cn } from "../utilities/utils.js";
+  import { sanitizeMarkdownHtmlFallback } from "./markdown-sanitize.js";
 
   interface Props {
     content: string;
@@ -49,24 +50,35 @@
   }: Props = $props();
 
   let purifierReady = $state(Boolean(cachedPurifier));
+  let throttledContent = $state<string | null>(null);
 
-  function basicSanitizeHtml(rawHtml: string): string {
-    return rawHtml
-      .replace(/<(script|style|iframe|object|embed|svg|math|form|base|meta)[\s\S]*?<\/\1>/gi, "")
-      .replace(/<(script|iframe|object|embed|form|base|meta)[^>]*\/?>/gi, "")
-      .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-      .replace(
-        /\s+(href|src|xlink:href|formaction)\s*=\s*(["'])\s*(?:javascript:|vbscript:|data:text\/html)[\s\S]*?\2/gi,
-        ' $1="#"',
-      );
-  }
+  $effect(() => {
+    const latest = content;
+    if (
+      !streaming ||
+      typeof window === "undefined" ||
+      typeof window.requestAnimationFrame !== "function"
+    ) {
+      throttledContent = null;
+      return;
+    }
+    const handle = window.requestAnimationFrame(() => {
+      throttledContent = latest;
+    });
+    return () => {
+      window.cancelAnimationFrame(handle);
+    };
+  });
 
   function hardenExternalLinks(html: string): string {
     if (!externalLinksNewTab) return html;
-    return html.replace(/<a\s+([^>]*href=(["'])https?:\/\/[^"']+\2[^>]*)>/gi, (full, attrs: string) => {
-      if (/\btarget=/i.test(attrs)) return full;
-      return `<a ${attrs} target="_blank" rel="noopener noreferrer">`;
-    });
+    return html.replace(
+      /<a\s+([^>]*href=(["'])https?:\/\/[^"']+\2[^>]*)>/gi,
+      (full, attrs: string) => {
+        if (/\btarget=/i.test(attrs)) return full;
+        return `<a ${attrs} target="_blank" rel="noopener noreferrer">`;
+      },
+    );
   }
 
   $effect(() => {
@@ -82,8 +94,12 @@
     };
   });
 
+  const effectiveContent = $derived(
+    streaming && throttledContent !== null ? throttledContent : content,
+  );
+
   const finalHtml = $derived.by(() => {
-    const rendered = marked.parse(content, {
+    const rendered = marked.parse(effectiveContent, {
       async: false,
       gfm,
       breaks,
@@ -94,14 +110,14 @@
       if (purifierReady && cachedPurifier) {
         safe = cachedPurifier.sanitize(raw);
       } else {
-        safe = basicSanitizeHtml(raw);
+        safe = sanitizeMarkdownHtmlFallback(raw);
       }
     }
     return hardenExternalLinks(safe);
   });
 </script>
 
-<div class={cn("coim-markdown", className)} aria-live={streaming ? "polite" : undefined}>
+<div class={cn("coim-markdown", className)} data-streaming={streaming ? "true" : undefined}>
   <!-- eslint-disable-next-line svelte/no-at-html-tags -->
   {@html finalHtml}
   {#if streaming}

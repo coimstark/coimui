@@ -94,7 +94,7 @@ ${END_SCRIPT}
     packageEntry="@coimui/svelte/icons"
     code={iconUsageCode}
     propsDocs={[
-      { name: "icon (CoimIcon)", type: "IconName", description: "Typed union of all 469 Ci* icon names (only for dynamic CoimIcon)." },
+      { name: "icon (CoimIcon)", type: "CoimIconSource (IconName | Component)", description: "Typed union of all 469 Ci* icon names or a direct Svelte 5 icon component." },
       { name: "variant", type: "\"outlined\" | \"contained\"", defaultValue: "\"outlined\"", description: "Switches between crisp outline strokes and filled tone." },
       { name: "size", type: "number | \"tiny\" | \"small\" | \"medium\" | \"large\"", defaultValue: "20", description: "Pixel size or named scale token." },
       { name: "oneTone / strokeWidth / label", type: "boolean / number / string", description: "Single-tone fill override, stroke thickness, and optional ARIA label." },

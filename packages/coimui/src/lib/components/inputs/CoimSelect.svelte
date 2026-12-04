@@ -17,6 +17,7 @@
 
   interface Props {
     id?: string;
+    name?: string;
     options?: CoimSelectOption[];
     value?: string | string[];
     multiple?: boolean;
@@ -43,6 +44,7 @@
 
   let {
     id: idProp,
+    name,
     options = [],
     value = $bindable<string | string[]>(""),
     multiple = false,
@@ -85,6 +87,23 @@
     })),
   );
 
+  const groupedEntries = $derived.by<SelectGroupEntry[]>(() => {
+    const hasGroups = normalizedOptions.some((o) => Boolean(o.group));
+    if (!hasGroups) {
+      return [{ group: null, items: normalizedOptions }];
+    }
+    const map = new Map<string | null, SelectGroupEntry["items"]>();
+    for (const opt of normalizedOptions) {
+      const key = opt.group ?? null;
+      const bucket = map.get(key);
+      if (bucket) {
+        bucket.push(opt);
+      } else {
+        map.set(key, [opt]);
+      }
+    }
+    return Array.from(map.entries(), ([group, items]) => ({ group, items }));
+  });
   const selectedValues = $derived(
     multiple
       ? Array.isArray(value)
@@ -131,6 +150,7 @@
   {#if multiple}
     <Select.Root
       type="multiple"
+      {name}
       value={selectedValues}
       onValueChange={(next) => {
         value = next;
@@ -195,23 +215,51 @@
             resolvedVariant === "outlined" && "outlined",
           )}
         >
-          {#each normalizedOptions as opt (opt.value)}
-            {@const isSelected = selectedValues.includes(opt.value)}
-            <Select.Item
-              value={opt.value}
-              label={opt.label}
-              disabled={opt.disabled}
-              class="coim-select-item"
-            >
-              {#if optionSnippet}
-                {@render optionSnippet({ option: opt, selected: isSelected })}
-              {:else}
-                <span>{opt.label}</span>
-              {/if}
-              {#if isSelected}
-                <CiCheck size="small" class="text-primary shrink-0" />
-              {/if}
-            </Select.Item>
+          {#each groupedEntries as entry (entry.group ?? "__ungrouped__")}
+            {#if entry.group}
+              <Select.Group>
+                <Select.GroupHeading class="text-text-secondary px-3 py-1.5 text-xs font-semibold tracking-wider uppercase">
+                  {entry.group}
+                </Select.GroupHeading>
+                {#each entry.items as opt (opt.value)}
+                  {@const isSelected = selectedValues.includes(opt.value)}
+                  <Select.Item
+                    value={opt.value}
+                    label={opt.label}
+                    disabled={opt.disabled}
+                    class="coim-select-item"
+                  >
+                    {#if optionSnippet}
+                      {@render optionSnippet({ option: opt, selected: isSelected })}
+                    {:else}
+                      <span>{opt.label}</span>
+                    {/if}
+                    {#if isSelected}
+                      <CiCheck size="small" class="text-primary shrink-0" />
+                    {/if}
+                  </Select.Item>
+                {/each}
+              </Select.Group>
+            {:else}
+              {#each entry.items as opt (opt.value)}
+                {@const isSelected = selectedValues.includes(opt.value)}
+                <Select.Item
+                  value={opt.value}
+                  label={opt.label}
+                  disabled={opt.disabled}
+                  class="coim-select-item"
+                >
+                  {#if optionSnippet}
+                    {@render optionSnippet({ option: opt, selected: isSelected })}
+                  {:else}
+                    <span>{opt.label}</span>
+                  {/if}
+                  {#if isSelected}
+                    <CiCheck size="small" class="text-primary shrink-0" />
+                  {/if}
+                </Select.Item>
+              {/each}
+            {/if}
           {/each}
         </Select.Content>
       </Select.Portal>
@@ -219,6 +267,7 @@
   {:else}
     <Select.Root
       type="single"
+      {name}
       value={singleValue}
       onValueChange={(next) => {
         value = next;
@@ -265,23 +314,51 @@
             resolvedVariant === "outlined" && "outlined",
           )}
         >
-          {#each normalizedOptions as opt (opt.value)}
-            {@const isSelected = singleValue === opt.value}
-            <Select.Item
-              value={opt.value}
-              label={opt.label}
-              disabled={opt.disabled}
-              class="coim-select-item"
-            >
-              {#if optionSnippet}
-                {@render optionSnippet({ option: opt, selected: isSelected })}
-              {:else}
-                <span>{opt.label}</span>
-              {/if}
-              {#if isSelected}
-                <CiCheck size="small" class="text-primary shrink-0" />
-              {/if}
-            </Select.Item>
+          {#each groupedEntries as entry (entry.group ?? "__ungrouped__")}
+            {#if entry.group}
+              <Select.Group>
+                <Select.GroupHeading class="text-text-secondary px-3 py-1.5 text-xs font-semibold tracking-wider uppercase">
+                  {entry.group}
+                </Select.GroupHeading>
+                {#each entry.items as opt (opt.value)}
+                  {@const isSelected = singleValue === opt.value}
+                  <Select.Item
+                    value={opt.value}
+                    label={opt.label}
+                    disabled={opt.disabled}
+                    class="coim-select-item"
+                  >
+                    {#if optionSnippet}
+                      {@render optionSnippet({ option: opt, selected: isSelected })}
+                    {:else}
+                      <span>{opt.label}</span>
+                    {/if}
+                    {#if isSelected}
+                      <CiCheck size="small" class="text-primary shrink-0" />
+                    {/if}
+                  </Select.Item>
+                {/each}
+              </Select.Group>
+            {:else}
+              {#each entry.items as opt (opt.value)}
+                {@const isSelected = singleValue === opt.value}
+                <Select.Item
+                  value={opt.value}
+                  label={opt.label}
+                  disabled={opt.disabled}
+                  class="coim-select-item"
+                >
+                  {#if optionSnippet}
+                    {@render optionSnippet({ option: opt, selected: isSelected })}
+                  {:else}
+                    <span>{opt.label}</span>
+                  {/if}
+                  {#if isSelected}
+                    <CiCheck size="small" class="text-primary shrink-0" />
+                  {/if}
+                </Select.Item>
+              {/each}
+            {/if}
           {/each}
         </Select.Content>
       </Select.Portal>

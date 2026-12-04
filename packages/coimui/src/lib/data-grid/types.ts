@@ -189,7 +189,9 @@ export interface CoimDataGridProps<TData extends Record<string, unknown> = Recor
   columnGroups?: CoimDataGridColumnGroup[];
   groupHeaderHeight?: number;
   editMode?: CoimDataGridEditMode;
-  onRowEditCommit?: (event: CoimDataGridRowEditEvent<TData>) => void;
+  onRowEditCommit?: (
+    event: CoimDataGridRowEditEvent<TData>,
+  ) => void | boolean | Promise<void | boolean>;
   onRowEditCancel?: (rowId: string) => void;
   onRowDelete?: (row: TData, rowId: string) => void;
   pivotMode?: boolean;

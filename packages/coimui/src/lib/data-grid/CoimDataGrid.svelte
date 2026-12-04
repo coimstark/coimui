@@ -158,6 +158,7 @@
   let selectionAnchor = $state<CoimDataGridCellCoord | null>(null);
   let collapsedGroups = $state<Record<string, boolean>>({});
   let editingRowId = $state<string | null>(null);
+  let savingRowEdit = $state(false);
   let rowEditDraft = $state<Record<string, string>>({});
   let internalPivotConfig = $state<CoimDataGridPivotConfig | undefined>(undefined);
   let pivotPanelOpen = $state(false);
@@ -178,27 +179,50 @@
   let draftEditValue = $state<string>("");
   let hydratedStorage = false;
 
-  // Initialize initial pinning / order once cleanly
+  let lastColumnsSignature = "";
+  let lastSelectedIdsSignature = "";
+
+  // Synchronize column order, default pinning, and external selectedRowIds reactively
   $effect.pre(() => {
+    const colIds = columns.map((c) => c.id);
+    const colSig = colIds.join("\u0000");
+    const startPins = columns.filter((c) => c.pinned === "left").map((c) => c.id);
+    const endPins = columns.filter((c) => c.pinned === "right").map((c) => c.id);
+    const extSelectedSig = selectedRowIds.join("\u0000");
+
     untrack(() => {
-      if (columnOrder.length === 0 && columns.length > 0) {
-        columnOrder = columns.map((c) => c.id);
-      }
-      if (columnPinning.start.length === 0 && columnPinning.end.length === 0) {
-        const startPins = columns
-          .filter((c) => c.pinned === "left")
-          .map((c) => c.id);
-        const endPins = columns
-          .filter((c) => c.pinned === "right")
-          .map((c) => c.id);
-        if (startPins.length > 0 || endPins.length > 0) {
+      if (colSig !== lastColumnsSignature) {
+        lastColumnsSignature = colSig;
+        if (columnOrder.length === 0) {
+          columnOrder = colIds;
+        } else if (colIds.length > 0) {
+          const validSet = new Set(colIds);
+          const kept = columnOrder.filter((id) => validSet.has(id));
+          const keptSet = new Set(kept);
+          const added = colIds.filter((id) => !keptSet.has(id));
+          if (kept.length !== columnOrder.length || added.length > 0) {
+            columnOrder = [...kept, ...added];
+          }
+        }
+        if (
+          columnPinning.start.length === 0 &&
+          columnPinning.end.length === 0 &&
+          (startPins.length > 0 || endPins.length > 0)
+        ) {
           columnPinning = { start: startPins, end: endPins };
         }
       }
-      if (selectedRowIds.length > 0 && Object.keys(rowSelection).length === 0) {
-        const map: RowSelectionState = {};
-        for (const id of selectedRowIds) map[id] = true;
-        rowSelection = map;
+
+      if (extSelectedSig !== lastSelectedIdsSignature) {
+        lastSelectedIdsSignature = extSelectedSig;
+        const currentIds = Object.keys(rowSelection).filter((k) => rowSelection[k]);
+        if (currentIds.join("\u0000") !== extSelectedSig) {
+          const nextMap: RowSelectionState = {};
+          for (const id of selectedRowIds) {
+            nextMap[id] = true;
+          }
+          rowSelection = nextMap;
+        }
       }
     });
   });
@@ -727,8 +751,17 @@
   });
 
   $effect(() => {
-    if (!scrollEl || typeof window === "undefined") return;
-    scrollViewportWidth = scrollEl.clientWidth || 900;
+    const el = scrollEl;
+    if (!el || typeof window === "undefined") return;
+    const syncWidth = () => {
+      scrollViewportWidth = el.clientWidth || 900;
+    };
+    syncWidth();
+    if (typeof ResizeObserver === "function") {
+      const ro = new ResizeObserver(syncWidth);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
   });
 
   function moveRowOrder(fromId: string, toId: string) {
@@ -758,13 +791,17 @@
   // Client-only column & row drag reordering via @atlaskit/pragmatic-drag-and-drop
   $effect(() => {
     if (typeof window === "undefined" || !tableEl) return;
+    const canReorderCols = !pivotActive && visibleRenderHeaders.length > 1;
+    if (!rowReordering && !canReorderCols) return;
+    const dragColsKey = visibleRenderHeaders.map((h) => h.column.id).join(",");
     const dragRowsKey = rowReordering ? effectiveRows.map((r, i) => getRowId(r, i)).join(",") : "";
+    void dragColsKey;
     void dragRowsKey;
     let cleanups: Array<() => void> = [];
     let cancelled = false;
 
-    void import("@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter").then(
-      ({ draggable, dropTargetForElements }) => {
+    void import("@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter")
+      .then(({ draggable, dropTargetForElements }) => {
         if (cancelled || !tableEl) return;
         const headers = Array.from(
           tableEl.querySelectorAll<HTMLElement>("th[data-col-id]"),
@@ -819,8 +856,8 @@
             );
           }
         }
-      },
-    );
+      })
+      .catch(() => {});
 
     return () => {
       cancelled = true;
@@ -873,8 +910,8 @@
     onRowEditCancel?.(rowId);
   }
 
-  function commitRowEdit(row: Row<typeof gridFeatures, TData>) {
-    if (editingRowId !== row.id) return;
+  async function commitRowEdit(row: Row<typeof gridFeatures, TData>) {
+    if (editingRowId !== row.id || savingRowEdit) return;
     const updates: Record<string, unknown> = {};
     const changedFields: string[] = [];
     for (const col of activeColumns) {
@@ -889,14 +926,28 @@
       }
     }
     const nextRow = { ...row.original, ...updates } as TData;
-    editingRowId = null;
-    rowEditDraft = {};
-    onRowEditCommit?.({
-      rowId: row.id,
-      row: nextRow,
-      previousRow: row.original,
-      changedFields,
-    });
+    if (!onRowEditCommit) {
+      editingRowId = null;
+      rowEditDraft = {};
+      return;
+    }
+    savingRowEdit = true;
+    try {
+      const outcome = await onRowEditCommit({
+        rowId: row.id,
+        row: nextRow,
+        previousRow: row.original,
+        changedFields,
+      });
+      if (outcome !== false) {
+        editingRowId = null;
+        rowEditDraft = {};
+      }
+    } catch {
+      // Keep row edit open so user does not lose unsaved edits on failure
+    } finally {
+      savingRowEdit = false;
+    }
   }
 
   function togglePivotMode() {
@@ -1594,7 +1645,20 @@
     data-row-drag-id={rowReordering && !pinnedSide ? row.id : undefined}
     tabindex={onRowClick ? 0 : undefined}
     class={cn("coim-data-grid-row", onRowClick && "cursor-pointer focus-visible:outline-primary focus-visible:-outline-offset-2 focus-visible:outline-2")}
-    onclick={() => onRowClick?.(row.original, row.id)}
+    onclick={(e) => {
+      if (!onRowClick || e.defaultPrevented) return;
+      const target = e.target as Element | null;
+      if (
+        target &&
+        target !== e.currentTarget &&
+        target.closest(
+          'button, a, input, select, textarea, label, [role="button"], [role="checkbox"], [data-grid-no-row-click]',
+        )
+      ) {
+        return;
+      }
+      onRowClick(row.original, row.id);
+    }}
     onkeydown={(e) => {
       if (!onRowClick) return;
       if (e.target !== e.currentTarget) return;

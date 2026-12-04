@@ -27,6 +27,7 @@
   }: Props = $props();
 
   let stepCounter = 0;
+  let registeredSteps = $state<symbol[]>([]);
 
   setStepperContext({
     get activeStep() {
@@ -42,6 +43,18 @@
       return nonLinear;
     },
     assignIndex: () => stepCounter++,
+    registerStep: (token: symbol) => {
+      if (!registeredSteps.includes(token)) {
+        registeredSteps = [...registeredSteps, token];
+      }
+      return () => {
+        registeredSteps = registeredSteps.filter((t) => t !== token);
+      };
+    },
+    indexOfStep: (token: symbol) => {
+      const idx = registeredSteps.indexOf(token);
+      return idx >= 0 ? idx : 0;
+    },
     selectStep: (index) => {
       activeStep = index;
       onStepChange?.(index);

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CoimIcon from "../icons/CoimIcon.svelte";
+  import CoimLayoutIcon from "./CoimLayoutIcon.svelte";
   import CiChevronRightSmall from "../icons/ui/CiChevronRightSmall.svelte";
   import { cn } from "../utilities/utils.js";
   import { isNavItemActiveAmongSiblings, resolveLabel } from "./nav-utils.js";
@@ -131,8 +131,9 @@
     )}
   >
     {#if item.icon}
-      <CoimIcon
+      <CoimLayoutIcon
         variant={isActive ? "contained" : "outlined"}
+        active={isActive}
         icon={item.icon}
         size={isModern ? "medium" : indent === 1 ? "large" : "medium"}
         class={cn("shrink-0", iconScaleClass)}
@@ -160,8 +161,9 @@
     )}
   >
     {#if item.icon}
-      <CoimIcon
+      <CoimLayoutIcon
         variant={isActive ? "contained" : "outlined"}
+        active={isActive}
         icon={item.icon}
         size={iconSizeProp}
         class={cn("shrink-0", iconScaleClass)}
@@ -184,8 +186,9 @@
     )}
   >
     {#if item.icon}
-      <CoimIcon
+      <CoimLayoutIcon
         variant={isActive ? "contained" : "outlined"}
+        active={isActive}
         icon={item.icon}
         size={iconSizeProp}
         class={cn("shrink-0", iconScaleClass)}
@@ -210,8 +213,9 @@
       )}
     >
       {#if item.icon}
-        <CoimIcon
+        <CoimLayoutIcon
           variant={isActive ? "contained" : "outlined"}
+          active={isActive || isExpanded}
           icon={item.icon}
           size={iconSizeProp}
           class={cn(

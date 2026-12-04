@@ -24,6 +24,7 @@
 
   .coim-dialog::backdrop {
     background-color: rgba(0, 0, 0, 0.5);
+    overflow: hidden;
     overscroll-behavior: contain;
   }
 

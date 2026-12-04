@@ -1,13 +1,15 @@
 <script lang="ts">
   import { DropdownMenu, Popover, Tabs, Tooltip } from "bits-ui";
-  import CoimIcon from "../icons/CoimIcon.svelte";
   import CiBell from "../icons/ui/CiBell.svelte";
   import CiBellInactive from "../icons/ui/CiBellInactive.svelte";
+  import CiBulbOn from "../icons/ui/CiBulbOn.svelte";
   import CiEllipsisHorizontal from "../icons/ui/CiEllipsisHorizontal.svelte";
+  import CiFire from "../icons/ui/CiFire.svelte";
   import CiScreen from "../icons/ui/CiScreen.svelte";
   import CiSettings from "../icons/ui/CiSettings.svelte";
   import CiStructure from "../icons/ui/CiStructure.svelte";
   import CiUsers from "../icons/ui/CiUsers.svelte";
+  import CoimLayoutIcon from "./CoimLayoutIcon.svelte";
   import { getThemeContext } from "../theme/theme-state.svelte.js";
   import { cn } from "../utilities/utils.js";
   import { resolveLabel } from "./nav-utils.js";
@@ -85,7 +87,7 @@
       href: "/docs",
       avatarColorBackground: "bg-accent-3-light/10",
       avatarColorMain: "text-accent-3",
-      avatarIcon: "CiFire",
+      avatarIcon: CiFire,
       temporaryUnread: false,
       markedUnread: false,
     },
@@ -98,7 +100,7 @@
       href: "/forms",
       avatarColorBackground: "bg-accent-1-light/10",
       avatarColorMain: "text-accent-1",
-      avatarIcon: "CiBulbOn",
+      avatarIcon: CiBulbOn,
       temporaryUnread: false,
       markedUnread: false,
     },
@@ -330,7 +332,7 @@
                       )}
                     >
                       {#if item.avatarIcon}
-                        <CoimIcon
+                        <CoimLayoutIcon
                           icon={item.avatarIcon}
                           size="medium"
                           class={item.avatarColorMain ?? "text-primary"}

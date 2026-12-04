@@ -18,6 +18,7 @@ export { default as CoimBackgroundWrapper } from "./CoimBackgroundWrapper.svelte
 export { default as CoimContentWrapper } from "./CoimContentWrapper.svelte";
 export { default as CoimFooter } from "./CoimFooter.svelte";
 export { default as CoimHeader } from "./CoimHeader.svelte";
+export { default as CoimLayoutIcon } from "./CoimLayoutIcon.svelte";
 export { default as CoimLeftMenu } from "./CoimLeftMenu.svelte";
 export { default as CoimListingPageContent } from "./CoimListingPageContent.svelte";
 export { default as CoimLogo } from "./CoimLogo.svelte";

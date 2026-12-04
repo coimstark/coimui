@@ -2,6 +2,22 @@
 
 All notable changes to `@coimui/svelte` and the CoimUI workspace are documented in this file.
 
+## [1.4.0] - 2026-12-05
+
+### Bundle Tree-Shaking, Form Ergonomics, DataGrid Reactivity & Security Hardening
+- **Tree-Shakeable Layout Icons (`CoimIconSource` & `CoimLayoutIcon`)**: Added first-class Svelte 5 `Component` icon support (`CoimIconSource = IconName | CoimIconComponent`, passing `active`, `variant`, `size`, `class`) across `CoimIcon`, `CoimAppShell`, `CoimLeftMenu`, `CoimPrimaryItem`, `CoimSecondaryItem`, `CoimUserMenu`, `CoimSearchDialog`, `CoimShortcutsMenu`, `CoimNotificationsMenu`, and `CoimListingPageContent`, while replacing `CoimIcon`'s 469-component `IconMap` static import with compact vector data (`ICON_SVG_DATA`) and lazy string-icon loading in layout shells—eliminating ~1.56 MB of eager icon bundle weight for component-icon consumers.
+- **Hardened `CoimMarkdown` SSR/Pre-Hydration Sanitization & Frame-Coalesced Streaming**: Strengthened `sanitizeMarkdownHtmlFallback` against unclosed/self-closing `<svg>`/`<math>`/`<style>` tags, unquoted event/URI attributes, and HTML-entity-encoded `javascript:`/`vbscript:`/`data:` payloads, coalesced high-frequency SSE `streaming` updates to once per animation frame, and decoupled optional `highlight.js` in `CoimCodeBlock` via cached dynamic import.
+- **Native HTML Form `name` & `id` Support + `<Select.Group>` Rendering**: Added native `name` and `id` props across `CoimSelect` (plus grouped `Select.Group` rendering), `CoimNumberField`, `CoimDateField`, `CoimDatePicker`, `CoimDateTimePicker`, and `CoimOtpInput`, plus `formCtx.id` inheritance in `CoimCheckbox` and `validateAsync` in `createZodValidator`.
+- **`CoimDataGrid`, `CoimSortableList`, `CoimEventCalendar`, `CoimUserMenu` & `CoimStepper` Fixes**:
+  - Guarded `CoimDataGrid` `onRowClick` against clicks originating from interactive cell controls (`button`, `a`, `input`, `[role="button"]`, `[data-grid-no-row-click]`), added async/rejectable `onRowEditCommit` support, synced dynamic `columns` and external `selectedRowIds` resets reactively, added `ResizeObserver` viewport width tracking, removed static `papaparse` import from `export-utils.ts`, and prepended UTF-8 BOM (`\uFEFF`) on CSV downloads.
+  - Updated `CoimSortableList` to re-bind drag targets when `items` changes dynamically and honor `item.disabled`; updated `CoimEventCalendar` to sync `locale`, `date`, `editable`, `selectable`, and mapped `events` reactively; updated `CoimUserMenu` to render semantic `<a href>` links without demo user leaks; updated `CoimStepper` to track dynamic step unmounts cleanly; and added `overflow: hidden` on `.coim-dialog::backdrop`.
+- **CI & OIDC Publish Pipeline**: Enabled `push` (`main`) and `pull_request` triggers in `ci.yml` and added `check`, `typecheck:ts7`, and `test:unit` verification gates prior to `npm publish` in `publish.yml`.
+
+## [1.3.0] - 2026-12-04
+
+### Modern Shell, Split Auth Layout, Sibling Route Disambiguation & Indigo Tokens
+- Added `shellVariant="modern"` (`CoimAppShell`, `CoimLeftMenu`, `CoimHeader`, `CoimSecondaryItem`), `variant="split"` on `CoimAuthLayout`, exact sibling route disambiguation (`isNavItemActiveAmongSiblings`), Indonesian honorific initial extraction (`extractDisplayInitials`), and `showColumnSelector` / `showDensitySelector` controls on `CoimDataGrid`.
+
 ## [1.2.0] - 2026-12-04
 
 ### Theme Preset, Components, Streaming & Accessibility Enhancements

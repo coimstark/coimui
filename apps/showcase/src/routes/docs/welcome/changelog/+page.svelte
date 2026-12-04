@@ -4,6 +4,11 @@
 
   const releases = [
     {
+      version: "v1.4.0",
+      date: "Dec 2026",
+      notes: "Added tree-shakeable CoimIconSource (IconName | Component) across CoimAppShell and layout menus, compact ICON_SVG_DATA rendering in CoimIcon, hardened entity-aware SSR sanitization & frame-coalesced streaming in CoimMarkdown, native name/id form attributes and Select.Group rendering, CoimDataGrid interactive cell click guard, async onRowEditCommit, reactive column/selection sync, BOM CSV export without papaparse, and CI/publish test gates.",
+    },
+    {
       version: "v1.3.0",
       date: "Dec 2026",
       notes: "Added shellVariant=\"modern\" across CoimAppShell/CoimHeader/CoimLeftMenu/CoimMain with section headers, badge counters, and ⌘K search trigger, CoimAuthLayout variant=\"split\", sibling active-route disambiguation (/app vs /app/ai), honorific-aware extractDisplayInitials, upgraded theme-indigo high-contrast tokens, and CoimDataGrid showColumnSelector & showDensitySelector props.",

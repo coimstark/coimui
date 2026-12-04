@@ -3,6 +3,7 @@
   import type { CoimInputSize, CoimInputVariant } from "./types.js";
 
   interface Props {
+    id?: string;
     value?: string;
     length?: number;
     numericOnly?: boolean;
@@ -22,6 +23,7 @@
   }
 
   let {
+    id,
     value = $bindable(""),
     length = 6,
     numericOnly = true,
@@ -152,6 +154,7 @@
     >
       <input
         bind:this={refs[idx]}
+        id={idx === 0 ? id : undefined}
         type={mask ? "password" : "text"}
         inputmode={numericOnly ? "numeric" : "text"}
         autocomplete={idx === 0 ? "one-time-code" : "off"}

@@ -45,6 +45,18 @@
     return out !== key ? out : (DEFAULT_CALENDAR_LABELS[key] ?? key);
   }
 
+  function mapCalendarEvents(list: CoimCalendarEvent[]) {
+    return list.map((ev) => ({
+      id: ev.id,
+      title: ev.title,
+      start: ev.start,
+      end: ev.end,
+      allDay: ev.allDay,
+      backgroundColor: ev.backgroundColor,
+      extendedProps: ev.extendedProps,
+    }));
+  }
+
   let mountEl = $state<HTMLDivElement | null>(null);
   let ecInstance: {
     setOption: (name: string, value: unknown) => void;
@@ -71,15 +83,7 @@
         ...(locale ? { locale } : {}),
         editable,
         selectable,
-        events: events.map((ev) => ({
-          id: ev.id,
-          title: ev.title,
-          start: ev.start,
-          end: ev.end,
-          allDay: ev.allDay,
-          backgroundColor: ev.backgroundColor,
-          extendedProps: ev.extendedProps,
-        })),
+        events: mapCalendarEvents(events),
         eventClick: (info: { event: { id: string | number } }) => {
           onEventClick?.(String(info.event.id));
         },
@@ -123,7 +127,15 @@
 
   $effect(() => {
     if (!ecInstance) return;
-    ecInstance.setOption("events", events);
+    ecInstance.setOption("events", mapCalendarEvents(events));
+  });
+
+  $effect(() => {
+    if (!ecInstance) return;
+    if (locale !== undefined) ecInstance.setOption("locale", locale);
+    if (date !== undefined) ecInstance.setOption("date", date);
+    ecInstance.setOption("editable", editable);
+    ecInstance.setOption("selectable", selectable);
   });
 </script>
 

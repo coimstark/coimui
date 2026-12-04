@@ -8,6 +8,7 @@ export interface CoimValidationResult<T> {
 
 export interface CoimValidator<T> {
   validate: (values: unknown) => CoimValidationResult<T>;
+  validateAsync: (values: unknown) => Promise<CoimValidationResult<T>>;
   validateField: (field: keyof T & string, values: unknown) => string | undefined;
 }
 
@@ -41,7 +42,10 @@ export interface StandardSchemaLike<T> {
   "~standard": {
     validate: (
       input: unknown,
-    ) => { value: T } | { issues: ReadonlyArray<StandardSchemaIssueLike> };
+    ) =>
+      | { value: T }
+      | { issues: ReadonlyArray<StandardSchemaIssueLike> }
+      | Promise<{ value: T } | { issues: ReadonlyArray<StandardSchemaIssueLike> }>;
   };
 }
 
@@ -82,6 +86,36 @@ export function createZodValidator<T extends Record<string, unknown>>(
 
     const std = (schema as StandardSchemaLike<T>)["~standard"];
     const out = std.validate(values);
+    if (out && typeof (out as Promise<unknown>).then === "function") {
+      throw new Error(
+        "Asynchronous Standard Schema detected in synchronous validate(); call validateAsync() instead.",
+      );
+    }
+    const syncOut = out as { value: T } | { issues: ReadonlyArray<StandardSchemaIssueLike> };
+    if ("issues" in syncOut && syncOut.issues) {
+      const errors: CoimFieldErrors = {};
+      for (const issue of syncOut.issues) {
+        const key = issuePathToKey(issue.path);
+        if (!errors[key]) {
+          errors[key] = issue.message;
+        }
+      }
+      return { success: false, errors };
+    }
+
+    return {
+      success: true,
+      data: ("value" in syncOut ? syncOut.value : values) as T,
+      errors: {},
+    };
+  };
+
+  const validateAsync = async (values: unknown): Promise<CoimValidationResult<T>> => {
+    if ("safeParse" in schema && typeof schema.safeParse === "function") {
+      return validate(values);
+    }
+    const std = (schema as StandardSchemaLike<T>)["~standard"];
+    const out = await std.validate(values);
     if ("issues" in out && out.issues) {
       const errors: CoimFieldErrors = {};
       for (const issue of out.issues) {
@@ -92,7 +126,6 @@ export function createZodValidator<T extends Record<string, unknown>>(
       }
       return { success: false, errors };
     }
-
     return {
       success: true,
       data: ("value" in out ? out.value : values) as T,
@@ -105,5 +138,5 @@ export function createZodValidator<T extends Record<string, unknown>>(
     return res.errors[field];
   };
 
-  return { validate, validateField };
+  return { validate, validateAsync, validateField };
 }

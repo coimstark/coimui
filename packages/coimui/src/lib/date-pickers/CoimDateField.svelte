@@ -6,6 +6,8 @@
   import type { CoimDateGranularity } from "./types.js";
 
   interface Props {
+    id?: string;
+    name?: string;
     value?: DateValue;
     placeholder?: DateValue;
     label?: string;
@@ -25,6 +27,8 @@
   }
 
   let {
+    id,
+    name,
     value = $bindable<DateValue | undefined>(undefined),
     placeholder = $bindable<DateValue | undefined>(undefined),
     label,
@@ -61,13 +65,16 @@
   }}
 >
   <div class={cn("coim-date-field-wrap", error && "coim-error", className)}>
+    {#if name}
+      <input type="hidden" {name} value={value ? value.toString() : ""} />
+    {/if}
     {#if label}
       <DateField.Label class="coim-date-field-label">
         {label}{required ? " *" : ""}
       </DateField.Label>
     {/if}
 
-    <DateField.Input class="coim-date-input">
+    <DateField.Input {id} class="coim-date-input">
       {#snippet children({ segments })}
         {#each segments as { part, value: segVal }, idx (`${idx}-${part}`)}
           {#if part === "literal"}

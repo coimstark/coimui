@@ -125,7 +125,7 @@ export const showcaseSearchItems: CoimSearchItem[] = [
   },
   {
     id: "doc-changelog",
-    title: "Changelog (v1.1.0)",
+    title: "Changelog (v1.4.0)",
     subtitle: "Verified package releases and Data Grid i18n milestones",
     href: "/docs/welcome/changelog",
     category: "categories",

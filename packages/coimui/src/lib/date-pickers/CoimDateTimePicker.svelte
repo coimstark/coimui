@@ -16,6 +16,8 @@
   import CoimTimeField from "./CoimTimeField.svelte";
 
   interface Props {
+    id?: string;
+    name?: string;
     value?: CalendarDateTime;
     open?: boolean;
     label?: string;
@@ -26,12 +28,17 @@
     required?: boolean;
     clearable?: boolean;
     hourCycle?: 12 | 24;
+    timeLabel?: string;
+    doneLabel?: string;
+    openPickerLabel?: string;
     onValueChange?: (value: CalendarDateTime | undefined) => void;
     onOpenChange?: (open: boolean) => void;
     class?: string;
   }
 
   let {
+    id,
+    name,
     value = $bindable<CalendarDateTime | undefined>(undefined),
     open = $bindable(false),
     label,
@@ -42,6 +49,9 @@
     required = false,
     clearable = false,
     hourCycle = 24,
+    timeLabel = "Time",
+    doneLabel = "Done",
+    openPickerLabel = "Open date and time picker",
     onValueChange,
     onOpenChange,
     class: className = "",
@@ -89,6 +99,9 @@
 </script>
 
 <div class={cn("coim-date-field-wrap", className)}>
+  {#if name}
+    <input type="hidden" {name} value={value ? value.toString() : ""} />
+  {/if}
   <Popover.Root
     {open}
     onOpenChange={(next) => {
@@ -97,6 +110,7 @@
     }}
   >
     <CoimDateField
+      {id}
       value={datePart}
       {label}
       {helperText}
@@ -123,7 +137,7 @@
             </button>
           {/if}
           <Popover.Trigger
-            aria-label="Open date and time picker"
+            aria-label={openPickerLabel}
             {disabled}
             class="coim-date-trigger ms-0!"
           >
@@ -146,7 +160,7 @@
         <div class="border-grey-100 flex items-end justify-between gap-3 border-t pt-3">
           <CoimTimeField
             value={timePart}
-            label="Time"
+            label={timeLabel}
             {hourCycle}
             {disabled}
             {readonly}
@@ -160,7 +174,7 @@
               onOpenChange?.(false);
             }}
           >
-            Done
+            {doneLabel}
           </button>
         </div>
       </Popover.Content>

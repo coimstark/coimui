@@ -1,14 +1,18 @@
 <script lang="ts">
   import { DropdownMenu, Popover } from "bits-ui";
   import CiChevronRightSmall from "../icons/ui/CiChevronRightSmall.svelte";
+  import CiDocumentFull from "../icons/ui/CiDocumentFull.svelte";
   import CiMessages from "../icons/ui/CiMessages.svelte";
   import CiMoon from "../icons/ui/CiMoon.svelte";
   import CiPaintRoller from "../icons/ui/CiPaintRoller.svelte";
+  import CiQuestionHexagon from "../icons/ui/CiQuestionHexagon.svelte";
   import CiScreen from "../icons/ui/CiScreen.svelte";
+  import CiSettings from "../icons/ui/CiSettings.svelte";
   import CiSquircle from "../icons/ui/CiSquircle.svelte";
   import CiSun from "../icons/ui/CiSun.svelte";
+  import CiUser from "../icons/ui/CiUser.svelte";
   import CiUsers from "../icons/ui/CiUsers.svelte";
-  import CoimIcon from "../icons/CoimIcon.svelte";
+  import CoimLayoutIcon from "./CoimLayoutIcon.svelte";
   import { getThemeContext } from "../theme/theme-state.svelte.js";
   import { THEME_OPTIONS, type ModeVariant, type ThemeVariant } from "../theme/types.js";
   import { cn, extractDisplayInitials } from "../utilities/utils.js";
@@ -45,26 +49,20 @@
   }
 
   const defaultUser: CoimUserProfile = {
-    name: "Laura Ellis",
-    email: "laura.ellis@coimui.dev",
-    avatar: "/images/avatars/avatar-3.jpg",
+    name: "Account",
+    email: "",
   };
 
-  const defaultAccounts: CoimUserAccount[] = [
-    { id: "a-1", name: "Laura Ellis", email: "laura.ellis@coimui.dev", avatar: "/images/avatars/avatar-3.jpg" },
-    { id: "a-2", name: "Travis Howard", email: "travis.howard@coimui.dev", avatar: "/images/avatars/avatar-2.jpg" },
-    { id: "a-3", name: "Cindy Baker", email: "cindy.baker@coimui.dev", avatar: "/images/avatars/avatar-7.jpg" },
-    { id: "a-4", name: "Agnes Walker", email: "agnes.walker@coimui.dev", avatar: "/images/avatars/avatar-4.jpg" },
-  ];
+  const defaultAccounts: CoimUserAccount[] = [];
 
   const defaultLinks: CoimUserMenuLink[] = [
-    { id: "overview", label: "user-overview", href: "/", icon: "CiUser" },
-    { id: "profile", label: "user-profile", href: "/pages/profile", icon: "CiSettings" },
+    { id: "overview", label: "user-overview", href: "/", icon: CiUser },
+    { id: "profile", label: "user-profile", href: "/pages/profile", icon: CiSettings },
   ];
 
   const defaultSecondaryLinks: CoimUserMenuLink[] = [
-    { id: "docs", label: "user-documentation", href: "/docs", icon: "CiDocumentFull" },
-    { id: "faq", label: "user-help", href: "/pages/faq", icon: "CiQuestionHexagon" },
+    { id: "docs", label: "user-documentation", href: "/docs", icon: CiDocumentFull },
+    { id: "faq", label: "user-help", href: "/pages/faq", icon: CiQuestionHexagon },
   ];
 
   const defaultLocales: CoimLocaleOption[] = [
@@ -122,9 +120,23 @@
     return extractDisplayInitials(name, "U");
   }
 
-  function go(href: string) {
+  function handleMenuLinkClick(event: MouseEvent, item: CoimUserMenuLink) {
+    if (
+      item.external ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      open = false;
+      return;
+    }
     open = false;
-    onNavigate?.(href);
+    if (onNavigate) {
+      event.preventDefault();
+      onNavigate(item.href);
+    }
   }
 
   function handleSelectAccount(acc: CoimUserAccount) {
@@ -300,14 +312,16 @@
 
           <div class="flex flex-col gap-0.5">
             {#each links as item (item.id)}
-              <button
-                type="button"
-                onclick={() => go(item.href)}
-                class="font-body text-text-primary hover:bg-grey-500/10 flex w-full cursor-pointer items-center gap-3 rounded-sm border-0 bg-transparent px-3 py-2 text-start text-base font-medium transition-colors"
+              <a
+                href={item.href}
+                target={item.external ? "_blank" : undefined}
+                rel={item.external ? "noopener noreferrer" : undefined}
+                onclick={(e) => handleMenuLinkClick(e, item)}
+                class="font-body text-text-primary hover:bg-grey-500/10 flex w-full cursor-pointer items-center gap-3 rounded-sm px-3 py-2 text-start text-base font-medium no-underline transition-colors"
               >
-                <CoimIcon icon={item.icon} size={20} />
+                <CoimLayoutIcon icon={item.icon} size={20} />
                 <span>{resolveLabel(translate, item.label)}</span>
-              </button>
+              </a>
             {/each}
 
             {#if links.length > 0 && (showThemePicker || (showLocalePicker && locales.length > 0))}
@@ -453,14 +467,16 @@
               <hr class="border-grey-100 my-3 border-0 border-t" />
 
               {#each secondaryLinks as item (item.id)}
-                <button
-                  type="button"
-                  onclick={() => go(item.href)}
-                  class="font-body text-text-primary hover:bg-grey-500/10 flex w-full cursor-pointer items-center gap-3 rounded-sm border-0 bg-transparent px-3 py-2 text-start text-base font-medium transition-colors"
+                <a
+                  href={item.href}
+                  target={item.external ? "_blank" : undefined}
+                  rel={item.external ? "noopener noreferrer" : undefined}
+                  onclick={(e) => handleMenuLinkClick(e, item)}
+                  class="font-body text-text-primary hover:bg-grey-500/10 flex w-full cursor-pointer items-center gap-3 rounded-sm px-3 py-2 text-start text-base font-medium no-underline transition-colors"
                 >
-                  <CoimIcon icon={item.icon} size={20} />
+                  <CoimLayoutIcon icon={item.icon} size={20} />
                   <span>{resolveLabel(translate, item.label)}</span>
-                </button>
+                </a>
               {/each}
             {/if}
           </div>
@@ -490,9 +506,17 @@
               <a
                 href={signOutHref}
                 onclick={(e) => {
-                  if (onNavigate) {
+                  if (
+                    onNavigate &&
+                    !e.metaKey &&
+                    !e.ctrlKey &&
+                    !e.shiftKey &&
+                    !e.altKey &&
+                    e.button === 0
+                  ) {
                     e.preventDefault();
-                    go(signOutHref);
+                    open = false;
+                    onNavigate(signOutHref);
                   }
                 }}
                 class="border-grey-200 text-text-primary hover:bg-grey-200/10 font-body inline-flex w-full items-center justify-center rounded-xs border border-solid bg-transparent px-3.5 py-1.5 text-sm leading-4 font-medium no-underline transition-colors"

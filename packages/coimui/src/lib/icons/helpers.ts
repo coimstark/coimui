@@ -1,8 +1,12 @@
+import type { Component } from "svelte";
+import type { IconName } from "./icon-svg-data.js";
+
 export type IconSize = "large" | "medium" | "small" | "tiny" | number;
 export type IconVariant = "outlined" | "contained";
 
 export interface IconProps {
   variant?: IconVariant;
+  active?: boolean;
   class?: string;
   size?: IconSize;
   strokeWidth?: number;
@@ -10,6 +14,9 @@ export interface IconProps {
   label?: string;
   [key: string]: unknown;
 }
+
+export type CoimIconComponent = Component<IconProps>;
+export type CoimIconSource = IconName | CoimIconComponent;
 
 export interface FormIconProps {
   class?: string;

@@ -1,5 +1,5 @@
 import type { Snippet } from "svelte";
-import type { IconName } from "../icons/icon-map.js";
+import type { CoimIconSource } from "../icons/helpers.js";
 import type { CoimColor } from "../theme/types.js";
 
 export type CoimShellVariant = "classic" | "modern";
@@ -11,8 +11,8 @@ export interface CoimNavItem {
   section?: string;
   badge?: string | number;
   exact?: boolean;
-  listIcon?: IconName;
-  icon?: IconName;
+  listIcon?: CoimIconSource;
+  icon?: CoimIconSource;
   href?: string;
   color?: CoimColor;
   children?: CoimNavItem[];
@@ -42,7 +42,7 @@ export interface CoimShortcutItem {
   label: string;
   description: string;
   href?: string;
-  icon: IconName;
+  icon: CoimIconSource;
   colorClass?: string;
   bgClass?: string;
 }
@@ -65,7 +65,7 @@ export interface CoimNotificationItem {
   labelRegular: string;
   type: "system" | "user";
   avatarImage?: string;
-  avatarIcon?: IconName;
+  avatarIcon?: CoimIconSource;
   avatarColorMain?: string;
   avatarColorBackground?: string;
   chips?: CoimNotificationChip[];
@@ -80,7 +80,7 @@ export interface CoimUserMenuLink {
   id: string;
   label: string;
   href: string;
-  icon: IconName;
+  icon: CoimIconSource;
   external?: boolean;
 }
 
@@ -115,7 +115,7 @@ export interface CoimSearchItem {
   category: "products" | "categories" | "users";
   href?: string;
   avatarSrc?: string;
-  icon?: IconName;
+  icon?: CoimIconSource;
   iconBgClass?: string;
   iconColorClass?: string;
   status?: "active" | "inactive";

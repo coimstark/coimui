@@ -21,6 +21,8 @@ export interface StepperContextValue {
   readonly alternativeLabel: boolean;
   readonly nonLinear: boolean;
   assignIndex(): number;
+  registerStep(token: symbol): () => void;
+  indexOfStep(token: symbol): number;
   selectStep(index: number): void;
 }
 
